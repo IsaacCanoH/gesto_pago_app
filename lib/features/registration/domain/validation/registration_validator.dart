@@ -65,9 +65,11 @@ class RegistrationValidator {
             ? null
             : 'Ingresa un RFC válido de 13 caracteres.',
       RegistrationField.email =>
-        value.length <= 100 && _email.hasMatch(value)
+        value.length > 100 || !_email.hasMatch(value)
+            ? 'Ingresa un correo electrónico válido de hasta 100 caracteres.'
+            : value.toLowerCase().endsWith('@gmail.com')
             ? null
-            : 'Ingresa un correo electrónico válido de hasta 100 caracteres.',
+            : 'Regístrate con un correo de Gmail (@gmail.com).',
       RegistrationField.mobilePhone || RegistrationField.alternatePhone =>
         _phone.hasMatch(value) ? null : 'Ingresa exactamente 10 dígitos.',
       RegistrationField.postalCode =>

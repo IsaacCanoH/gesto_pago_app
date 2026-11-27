@@ -18,7 +18,8 @@ import 'package:gesto_pago_app/features/registration/presentation/widgets/regist
 import 'support/registration_fixtures.dart';
 
 class WebFixtureClient extends ApiClient {
-  WebFixtureClient() : super(null);
+  WebFixtureClient({this.enroll = false}) : super(null);
+  bool enroll;
   final requests = <String>[];
   var settled = false;
   var wrongPin = true;
@@ -92,7 +93,7 @@ class WebFixtureClient extends ApiClient {
     Duration timeout = const Duration(seconds: 15),
   }) async {
     requests.add(path);
-    if (path == 'auth/login' || path == 'auth/2fa/reenviar') {
+    if (path == 'auth/totp/login') {
       return {
         'codigo': 0,
         'datos': {
@@ -100,13 +101,18 @@ class WebFixtureClient extends ApiClient {
           'expiraEn': DateTime.now()
               .add(const Duration(minutes: 5))
               .toIso8601String(),
-          'reenviarDesde': DateTime.now()
-              .add(const Duration(seconds: 60))
-              .toIso8601String(),
+          'metodo': 'TOTP',
+          'requiereVinculacion': enroll,
+          if (enroll) 'claveConfiguracion': 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ',
+          if (enroll) 'uriConfiguracion': 'otpauth://totp/Gesto%20Pago%3Acliente%40example.com?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Gesto%20Pago&algorithm=SHA1&digits=6&period=30',
         },
       };
     }
     if (path == 'auth/2fa/verificar') {
+      if (body['codigo'] == '000000') {
+        throw const ApiException('Código inválido', statusCode: 401);
+      }
+      enroll = false;
       return {
         'codigo': 0,
         'datos': {
@@ -183,7 +189,7 @@ class WebFixtureClient extends ApiClient {
 }
 
 GestoPagoApp fixtureApp(WebFixtureClient client) => GestoPagoApp(
-  authRepository: AuthRepository(client),
+  authRepository: AuthRepository(client, useAuthenticator: true),
   customerProfileRepository: CustomerProfileRepository(client),
   catalogRepository: CatalogRepository(client),
   accountsRepository: AccountsRepository(client),
@@ -210,6 +216,50 @@ Future<void> login(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets(
+    'web vincula con QR o clave, valida y no vuelve a mostrar el secreto',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final client = WebFixtureClient(enroll: true);
+      await tester.pumpWidget(fixtureApp(client));
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'cliente@example.com',
+      );
+      await tester.enterText(find.byType(TextFormField).at(1), 'ClaveSegura1!');
+      await click(tester, find.text('Iniciar sesión'));
+      expect(find.text('Configura tu autenticador'), findsOneWidget);
+      expect(find.text('Escanear código QR'), findsOneWidget);
+      expect(find.text('Introducir clave de configuración'), findsOneWidget);
+      expect(find.textContaining('Reenviar código'), findsNothing);
+      await tester.enterText(find.byType(TextField).last, '000000');
+      await click(tester, find.text('Vincular y continuar'));
+      expect(
+        find.textContaining('código actual de Google Authenticator'),
+        findsOneWidget,
+      );
+      expect(find.text('Recargas y pagos de servicios'), findsNothing);
+      await tester.enterText(find.byType(TextField).last, '123456');
+      await click(tester, find.text('Vincular y continuar'));
+      expect(find.text('Recargas y pagos de servicios'), findsOneWidget);
+      await click(tester, find.text('Cerrar sesión'));
+      await login(tester);
+      expect(find.text('Recargas y pagos de servicios'), findsOneWidget);
+      expect(find.text('Copiar clave'), findsNothing);
+      expect(
+        client.requests.where((path) => path == 'auth/totp/login'),
+        hasLength(2),
+      );
+      expect(
+        client.requests.where((path) => path == 'auth/2fa/reenviar'),
+        isEmpty,
+      );
+      expect(tester.takeException(), isNull);
+    },
+    skip: !kIsWeb,
+  );
+
   testWidgets(
     'web completa acceso, compra, consulta, historial, cuentas sin cancelación y logout',
     (tester) async {

@@ -261,7 +261,7 @@ void main() {
         ),
         matching: find.byType(TextField),
       );
-      await tester.enterText(email, 'nuevo@example.com');
+      await tester.enterText(email, 'nuevo@gmail.com');
       await tester.pumpAndSettle();
       expect(find.text('El correo ya está registrado'), findsNothing);
       await tester.tap(find.text('Volver al resumen'));
@@ -270,7 +270,7 @@ void main() {
       await tester.tap(find.text('Crear mi cuenta'));
       await tester.pump();
       expect(repository.requests, hasLength(2));
-      expect(repository.requests.last.toJson()['correo'], 'nuevo@example.com');
+      expect(repository.requests.last.toJson()['correo'], 'nuevo@gmail.com');
       repository.response.complete(
         const RegisteredClient(
           id: 43,
@@ -328,7 +328,7 @@ void main() {
       final fields = tester
           .widgetList<TextField>(find.byType(TextField))
           .toList();
-      expect(fields.first.controller!.text, 'mariana@example.com');
+      expect(fields.first.controller!.text, 'mariana@gmail.com');
       expect(fields.last.controller!.text, isEmpty);
       expect(find.text('Bienvenido'), findsOneWidget);
       expect(find.text('Catálogo'), findsNothing);

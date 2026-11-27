@@ -11,7 +11,7 @@ Map<RegistrationField, String> validRegistration() => {
   RegistrationField.rfc: 'LOHM981115AB1',
   RegistrationField.nationality: 'Mexicana',
   RegistrationField.maritalStatus: 'Soltero/a',
-  RegistrationField.email: 'mariana@example.com',
+  RegistrationField.email: 'mariana@gmail.com',
   RegistrationField.mobilePhone: '5512345678',
   RegistrationField.alternatePhone: '',
   RegistrationField.street: 'Reforma',

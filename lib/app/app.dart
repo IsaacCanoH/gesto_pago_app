@@ -55,7 +55,8 @@ class _GestoPagoAppState extends State<GestoPagoApp>
   final _images = ValueNotifier<Map<String, int>>(const {});
   final _tab = ValueNotifier<int>(0);
   late final client = ApiClient(ApiConfig.baseUrl);
-  late final repository = widget.authRepository ?? AuthRepository(client);
+  late final repository =
+      widget.authRepository ?? AuthRepository(client, useAuthenticator: kIsWeb);
   late final registration =
       widget.registrationRepository ?? RegistrationRepository(client);
   late final sessions = SessionViewModel(repository);

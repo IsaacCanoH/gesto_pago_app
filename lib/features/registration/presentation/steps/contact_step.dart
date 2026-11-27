@@ -19,7 +19,7 @@ class ContactStep extends StatelessWidget {
         form: form,
         field: RegistrationField.email,
         label: 'Correo electrónico',
-        hint: 'tu.correo@example.com',
+        hint: 'tu.correo@gmail.com',
         keyboardType: TextInputType.emailAddress,
         icon: Icons.mail_outline_rounded,
         autofillHints: const [AutofillHints.email],

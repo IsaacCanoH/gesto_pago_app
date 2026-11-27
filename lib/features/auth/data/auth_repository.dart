@@ -3,14 +3,15 @@ import 'models/auth_challenge.dart';
 import 'models/auth_session.dart';
 
 class AuthRepository {
-  const AuthRepository(this.client);
+  const AuthRepository(this.client, {this.useAuthenticator = false});
   final ApiClient client;
+  final bool useAuthenticator;
 
   Future<AuthChallenge> signIn(String email, String password) async {
-    final response = await client.post('auth/login', {
-      'correo': email,
-      'contrasena': password,
-    });
+    final response = await client.post(
+      useAuthenticator ? 'auth/totp/login' : 'auth/login',
+      {'correo': email, 'contrasena': password},
+    );
     return _readChallenge(response);
   }
 

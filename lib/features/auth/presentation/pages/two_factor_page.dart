@@ -8,6 +8,7 @@ import '../../data/models/auth_challenge.dart';
 import '../../data/models/auth_session.dart';
 import '../view_models/two_factor_view_model.dart';
 import '../widgets/auth_page_layout.dart';
+import '../widgets/totp_setup_panel.dart';
 
 class TwoFactorPage extends StatefulWidget {
   const TwoFactorPage({
@@ -53,77 +54,100 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
   }
 
   @override
-  Widget build(BuildContext context) => AuthPageLayout(
-    appBar: AppBar(forceMaterialTransparency: true),
-    title: 'Verificación en dos pasos',
-    subtitle: 'Ingresa el código de seis dígitos que enviamos a tu correo.',
-    showBrandName: true,
-    alignWithSignIn: true,
-    child: ListenableBuilder(
-      listenable: model,
-      builder: (context, child) {
-        final wait = model.resendWaitSeconds;
-        final error = model.expired && !model.busy
-            ? 'El código venció. Vuelve a iniciar sesión.'
-            : model.error;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const ExcludeSemantics(
-              child: Text(
-                _codeLabel,
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-            const SizedBox(height: 8),
-            CodeInput(
-              controller: code,
-              hasError: error != null,
-              label: _codeLabel,
-              enabled: model.canVerify,
-              autofillHints: const [AutofillHints.oneTimeCode],
-              onChanged: (_) => model.clearError(),
-              onSubmitted: (_) => _verify(),
-            ),
-            if (error != null) FieldError(error),
-            if (model.notice case final notice? when error == null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(notice, style: const TextStyle(color: success)),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: model,
+    builder: (context, child) => AuthPageLayout(
+      appBar: AppBar(forceMaterialTransparency: true),
+      title: model.enrollment == null
+          ? 'Verificación en dos pasos'
+          : 'Configura tu autenticador',
+      subtitle: model.enrollment != null
+          ? 'Vincula tu cuenta con Google Authenticator para continuar.'
+          : model.isTotp
+          ? 'Ingresa el código de seis dígitos de Google Authenticator.'
+          : 'Ingresa el código de seis dígitos que enviamos a tu correo.',
+      showBrandName: true,
+      alignWithSignIn: true,
+      child: Builder(
+        builder: (context) {
+          final wait = model.resendWaitSeconds;
+          final error = model.expired && !model.busy
+              ? (model.isTotp
+                    ? 'La verificación venció. Vuelve a iniciar sesión.'
+                    : 'El código venció. Vuelve a iniciar sesión.')
+              : model.error;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (model.enrollment case final enrollment?)
+                TotpSetupPanel(enrollment: enrollment),
+              if (model.isTotp) ...[
+                const Text(
+                  'Escribe el código actual que aparece en Google Authenticator.',
+                  style: TextStyle(color: muted, height: 1.5),
+                ),
+                const SizedBox(height: 16),
+              ],
+              const ExcludeSemantics(
+                child: Text(
+                  _codeLabel,
+                  style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: model.canVerify ? _verify : null,
-              child: model.verifying
-                  ? const _WorkingLabel('Verificando…')
-                  : const Text('Verificar código'),
-            ),
-            const SizedBox(height: 8),
-            if (model.needsNewLogin)
-              TextButton(
-                onPressed: model.busy
-                    ? null
-                    : () => Navigator.of(context).pop(),
-                child: const Text('Volver a iniciar sesión'),
-              )
-            else
-              TextButton(
-                onPressed: model.canResend ? _resend : null,
-                child: model.resending
-                    ? const _WorkingLabel('Enviando código…')
+              const SizedBox(height: 8),
+              CodeInput(
+                controller: code,
+                hasError: error != null,
+                label: _codeLabel,
+                enabled: model.canVerify,
+                autofillHints: const [AutofillHints.oneTimeCode],
+                onChanged: (_) => model.clearError(),
+                onSubmitted: (_) => _verify(),
+              ),
+              if (error != null) FieldError(error),
+              if (model.notice case final notice? when error == null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(notice, style: const TextStyle(color: success)),
+                  ),
+                ),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: model.canVerify ? _verify : null,
+                child: model.verifying
+                    ? const _WorkingLabel('Verificando…')
                     : Text(
-                        wait == 0
-                            ? 'Reenviar código'
-                            : 'Reenviar código en ${_formatWait(wait)}',
-                        textAlign: TextAlign.center,
+                        model.enrollment == null
+                            ? 'Verificar código'
+                            : 'Vincular y continuar',
                       ),
               ),
-          ],
-        );
-      },
+              const SizedBox(height: 8),
+              if (model.needsNewLogin)
+                TextButton(
+                  onPressed: model.busy
+                      ? null
+                      : () => Navigator.of(context).pop(),
+                  child: const Text('Volver a iniciar sesión'),
+                )
+              else if (!model.isTotp)
+                TextButton(
+                  onPressed: model.canResend ? _resend : null,
+                  child: model.resending
+                      ? const _WorkingLabel('Enviando código…')
+                      : Text(
+                          wait == 0
+                              ? 'Reenviar código'
+                              : 'Reenviar código en ${_formatWait(wait)}',
+                          textAlign: TextAlign.center,
+                        ),
+                ),
+            ],
+          );
+        },
+      ),
     ),
   );
 

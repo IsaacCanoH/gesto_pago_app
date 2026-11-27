@@ -207,7 +207,7 @@ void main() {
       'rfc': 'LOHM981115AB1',
       'nacionalidad': 'Mexicana',
       'estadoCivil': 'Soltero/a',
-      'correo': 'mariana@example.com',
+      'correo': 'mariana@gmail.com',
       'telefonoMovil': '5512345678',
       'ocupacion': 'Analista',
       'empresa': 'Servicios SA',
@@ -273,7 +273,7 @@ void main() {
     );
     expect(form.error(RegistrationField.email), 'El correo ya está registrado');
     expect(form.validate([RegistrationField.email]), isFalse);
-    form[RegistrationField.email].text = 'nuevo@example.com';
+    form[RegistrationField.email].text = 'nuevo@gmail.com';
     expect(form.error(RegistrationField.email), isNull);
     form.clearSecrets();
     for (final field in RegistrationField.values.where(

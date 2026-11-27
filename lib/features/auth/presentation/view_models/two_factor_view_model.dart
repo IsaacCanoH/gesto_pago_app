@@ -6,6 +6,7 @@ import '../../../../core/network/api_client.dart';
 import '../../data/auth_repository.dart';
 import '../../data/models/auth_challenge.dart';
 import '../../data/models/auth_session.dart';
+import '../../data/models/totp_enrollment.dart';
 
 class TwoFactorViewModel extends ChangeNotifier {
   TwoFactorViewModel(this.repository, this._challenge) {
@@ -24,20 +25,22 @@ class TwoFactorViewModel extends ChangeNotifier {
   String? notice;
 
   bool get busy => verifying || resending;
+  bool get isTotp => _challenge.isTotp;
+  TotpEnrollment? get enrollment => _challenge.enrollment;
 
   bool get expired => !_challenge.expiresAt.isAfter(DateTime.now());
 
   int get resendWaitSeconds {
-    final milliseconds = _challenge.resendAt
-        .difference(DateTime.now())
-        .inMilliseconds;
+    final resendAt = _challenge.resendAt;
+    if (isTotp || resendAt == null) return 0;
+    final milliseconds = resendAt.difference(DateTime.now()).inMilliseconds;
     return milliseconds <= 0 ? 0 : (milliseconds + 999) ~/ 1000;
   }
 
   bool get needsNewLogin => expired || _invalidated;
 
   bool get canVerify => !busy && !needsNewLogin;
-  bool get canResend => canVerify && resendWaitSeconds == 0;
+  bool get canResend => !isTotp && canVerify && resendWaitSeconds == 0;
 
   void clearError() {
     if (error == null || _invalidated) return;
@@ -63,8 +66,14 @@ class TwoFactorViewModel extends ChangeNotifier {
       _invalidated = failure.statusCode == 429;
       error = switch (failure.statusCode) {
         400 => 'Revisa el código de verificación e inténtalo de nuevo.',
-        401 => 'El código es incorrecto o la verificación ya no está activa.',
-        429 => 'Agotaste los intentos. Vuelve a iniciar sesión.',
+        401 =>
+          isTotp
+              ? 'Usa el código actual de Google Authenticator. El anterior puede haber vencido o ya haberse utilizado.'
+              : 'El código es incorrecto o la verificación ya no está activa.',
+        429 =>
+          isTotp
+              ? 'Agotaste los intentos. Espera 10 minutos antes de volver a iniciar sesión.'
+              : 'Agotaste los intentos. Vuelve a iniciar sesión.',
         _ => failure.message,
       };
       return null;
