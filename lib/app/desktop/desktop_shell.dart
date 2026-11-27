@@ -86,19 +86,22 @@ class DesktopShell extends StatelessWidget {
                             ),
                           ),
                         const Spacer(),
-                        ListTile(
-                          leading: const Icon(
-                            Icons.logout,
-                            color: Colors.white,
-                            size: 22,
+                        Material(
+                          color: desktopPlum,
+                          child: ListTile(
+                            leading: const Icon(
+                              Icons.logout,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                            title: Text(
+                              scope?.closing == true
+                                  ? 'Cerrando sesión…'
+                                  : 'Cerrar sesión',
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                            onTap: enabled ? scope?.onLogout : null,
                           ),
-                          title: Text(
-                            scope?.closing == true
-                                ? 'Cerrando sesión…'
-                                : 'Cerrar sesión',
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                          onTap: enabled ? scope?.onLogout : null,
                         ),
                         const SizedBox(height: 20),
                       ],
