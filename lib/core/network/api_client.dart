@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
+import 'api_sender_io.dart'
+    if (dart.library.js_interop) 'api_sender_web.dart'
+    as sender;
 
 class ApiException implements Exception {
   const ApiException(
@@ -40,31 +43,21 @@ class ApiClient {
     String? token,
     Duration timeout = const Duration(seconds: 15),
   }) async {
-    if (kIsWeb) {
-      throw const ApiException('Abre Gesto Pago en Android para continuar.');
-    }
     final base = baseUrl;
     if (base == null) {
       throw const ApiException(
         'Configura la dirección de la API para continuar.',
       );
     }
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+
     try {
-      return await _send(
-        client,
-        base,
-        method,
-        path,
-        body,
-        token,
-      ).timeout(timeout);
+      return await _send(base, method, path, body, token, timeout);
     } on TimeoutException {
       throw ApiException(
         'El servidor tardó en responder. Intenta de nuevo.',
         outcomeUnknown: method == 'POST',
       );
-    } on IOException {
+    } on http.ClientException {
       throw ApiException(
         'No pudimos conectar. Revisa tu conexión e intenta de nuevo.',
         outcomeUnknown: method == 'POST',
@@ -74,39 +67,34 @@ class ApiClient {
         'El servidor devolvió una respuesta inválida.',
         outcomeUnknown: method == 'POST',
       );
-    } finally {
-      client.close(force: true);
     }
   }
 
   Future<Map<String, dynamic>> _send(
-    HttpClient client,
     Uri base,
     String method,
     String path,
     Map<String, Object>? body,
     String? token,
+    Duration timeout,
   ) async {
     final prefix = base.path.replaceFirst(RegExp(r'/+$'), '');
-    final request = await client.openUrl(
-      method,
+    final response = await sender.sendRequest(
       base.replace(path: '$prefix/$path'),
+      method,
+      {
+        'accept': 'application/json',
+        if (token != null) 'authorization': 'Bearer $token',
+        if (body != null) 'content-type': 'application/json',
+      },
+      body == null ? null : jsonEncode(body),
+      timeout,
     );
-    request.followRedirects = false;
-    request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-    if (token != null) {
-      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-    }
-    if (body != null) {
-      request.headers.contentType = ContentType.json;
-      request.write(jsonEncode(body));
-    }
-    final response = await request.close();
-    final raw = await response.transform(utf8.decoder).join();
-    if (response.statusCode < 200 || response.statusCode >= 300) {
+    final raw = response.body;
+    if (response.status < 200 || response.status >= 300) {
       final error = _readError(raw);
       throw _responseError(
-        response.statusCode,
+        response.status,
         authenticated: token != null,
         serverMessage: error.message,
         fieldErrors: error.fields,
