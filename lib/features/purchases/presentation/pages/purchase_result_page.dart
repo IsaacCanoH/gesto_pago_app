@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
+import 'desktop/purchase_result_desktop_view.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../../../app/theme.dart';
@@ -102,6 +106,43 @@ class _PurchaseResultPageState extends State<PurchaseResultPage> {
           'No pudimos confirmar el resultado. Evita repetir el pago hasta verificar el cargo.',
         ),
       };
+      if (kIsWeb) {
+        return PurchaseResultDesktopView(
+          draft: widget.draft,
+          title: status?.label ?? 'Resultado sin confirmar',
+          icon: icon,
+          color: color,
+          description: description,
+          receipt: buildReceipt(result),
+          actions: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (model.error case final error?) FieldError(error),
+              if (status == PurchaseStatus.pending) ...[
+                FilledButton(
+                  onPressed: model.loading ? null : model.refresh,
+                  child: Text(
+                    model.loading ? 'Consultando estado…' : 'Consultar estado',
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (result != null) ...[
+                OutlinedButton.icon(
+                  onPressed: () => copyUpc(result.upc),
+                  icon: const Icon(Icons.copy_outlined, size: 18),
+                  label: const Text('Copiar UPC'),
+                ),
+                const SizedBox(height: 12),
+              ],
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Volver al catálogo'),
+              ),
+            ],
+          ),
+        );
+      }
       return Scaffold(
         appBar: AppBar(title: const Text('Resultado de compra')),
         body: PageBody(
