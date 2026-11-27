@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
+import 'desktop/accounts_desktop_view.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/ui/app_widgets.dart';
@@ -65,6 +68,39 @@ class _AccountsPageState extends State<AccountsPage> {
     listenable: model,
     builder: (context, _) {
       final error = model.error;
+      if (kIsWeb) {
+        return AccountsDesktopView(
+          accounts: model.accounts,
+          onRefresh: model.busy || model.sessionExpired ? null : model.load,
+          status: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (model.loading)
+                const LinearProgressIndicator(
+                  semanticsLabel: 'Cargando cuentas',
+                ),
+              if (error != null) ...[
+                FieldError(error.message),
+                if (!model.sessionExpired)
+                  TextButton(
+                    onPressed: model.load,
+                    child: const Text('Reintentar'),
+                  ),
+              ],
+              if (model.sessionExpired)
+                TextButton(
+                  onPressed: widget.onSessionExpired,
+                  child: const Text('Volver a iniciar sesión'),
+                ),
+              if (!model.loading && error == null && model.accounts.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(28),
+                  child: Text('Todavía no tienes cuentas de cargo.'),
+                ),
+            ],
+          ),
+        );
+      }
       return PageBody(
         children: [
           Row(
