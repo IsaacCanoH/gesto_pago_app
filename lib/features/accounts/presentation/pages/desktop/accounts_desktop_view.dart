@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../app/desktop/desktop_scope.dart';
 import '../../../../../core/ui/desktop/desktop_widgets.dart';
 import '../../../data/models/managed_account.dart';
 
@@ -41,7 +40,7 @@ class _AccountsDesktopViewState extends State<AccountsDesktopView> {
             IconButton(
               tooltip: 'Actualizar cuentas',
               onPressed: widget.onRefresh,
-              icon: const Icon(Icons.refresh),
+              icon: const Icon(DesktopIcons.refresh),
             ),
           ],
         ),
@@ -63,7 +62,7 @@ class _AccountsDesktopViewState extends State<AccountsDesktopView> {
                   for (final account in widget.accounts)
                     Material(
                       color: account.id == selected.id
-                          ? const Color(0xFFF0EBF5)
+                          ? const Color(0xFFF3EFF8)
                           : Colors.white,
                       child: InkWell(
                         onTap: () => setState(() => _selectedId = account.id),
@@ -78,31 +77,49 @@ class _AccountsDesktopViewState extends State<AccountsDesktopView> {
                                   color: account.id == selected.id
                                       ? action
                                       : Colors.transparent,
-                                  width: 3,
+                                  width: 1,
                                 ),
                                 bottom: const BorderSide(color: line),
                               ),
                             ),
-                            child: Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              spacing: 24,
-                              runSpacing: 12,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  account.label,
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                                Text(
-                                  account.money,
-                                  style: const TextStyle(
-                                    fontFeatures: [
-                                      FontFeature.tabularFigures(),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        account.label,
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      DesktopStatus(
+                                        _status(account),
+                                        color: account.isActive
+                                            ? success
+                                            : muted,
+                                      ),
                                     ],
                                   ),
                                 ),
-                                DesktopStatus(
-                                  _status(account),
-                                  color: account.isActive ? success : muted,
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Text(
+                                    account.money,
+                                    textAlign: TextAlign.right,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -124,9 +141,14 @@ class _AccountsDesktopViewState extends State<AccountsDesktopView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Cuenta seleccionada',
-                    style: TextStyle(color: muted),
+                  const Row(
+                    children: [
+                      Icon(DesktopIcons.accounts, size: 24, color: action),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: DesktopHeading('Detalle de la cuenta', size: 20),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   DesktopHeading(selected.label, size: 24),
@@ -143,8 +165,8 @@ class _AccountsDesktopViewState extends State<AccountsDesktopView> {
                   Text(
                     selected.money,
                     style: const TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.w500,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w600,
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -159,13 +181,11 @@ class _AccountsDesktopViewState extends State<AccountsDesktopView> {
                         : 'Esta cuenta no está disponible para realizar pagos.',
                     style: const TextStyle(color: muted, height: 1.6),
                   ),
-                  const SizedBox(height: 28),
-                  OutlinedButton(
-                    onPressed: DesktopScope.maybeOf(context) == null
-                        ? null
-                        : () => DesktopScope.maybeOf(context)!.onSelect(0),
-                    child: const Text('Ir al catálogo'),
-                  ),
+                  const SizedBox(height: 24),
+                  const Divider(),
+                  const DesktopReceiptRow('Moneda', 'MXN'),
+                  if (selected.lastFour != null)
+                    DesktopReceiptRow('Terminación', selected.lastFour!),
                 ],
               ),
             ),
