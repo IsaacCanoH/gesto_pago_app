@@ -1,3 +1,8 @@
+import 'package:flutter/foundation.dart';
+
+import 'desktop/auth_desktop_layout.dart';
+import '../../../../core/ui/desktop/desktop_widgets.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -27,6 +32,20 @@ class AuthPageLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) {
+      return AuthDesktopLayout(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (appBar != null)
+              Align(alignment: Alignment.centerLeft, child: BackButton()),
+            DesktopHeading(title, subtitle: subtitle),
+            const SizedBox(height: 32),
+            child,
+          ],
+        ),
+      );
+    }
     final content = SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       child: ConstrainedBox(

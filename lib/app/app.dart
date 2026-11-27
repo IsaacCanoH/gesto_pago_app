@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/config/api_config.dart';
@@ -11,6 +12,12 @@ import '../features/catalog/data/catalog_repository.dart';
 import '../features/history/data/history_repository.dart';
 import '../features/purchases/data/purchases_repository.dart';
 import '../features/registration/data/registration_repository.dart';
+
+import 'dart:convert';
+
+import 'desktop/desktop_scope.dart';
+import '../core/ui/service_images.dart';
+import 'desktop/desktop_theme.dart';
 import 'shell.dart';
 import 'theme.dart';
 
@@ -20,7 +27,13 @@ class GestoPagoApp extends StatefulWidget {
     this.authRepository,
     this.catalogRepository,
     this.registrationRepository,
+    this.accountsRepository,
+    this.historyRepository,
+    this.purchasesRepository,
   });
+  final AccountsRepository? accountsRepository;
+  final HistoryRepository? historyRepository;
+  final PurchasesRepository? purchasesRepository;
   final AuthRepository? authRepository;
   final CatalogRepository? catalogRepository;
   final RegistrationRepository? registrationRepository;
@@ -31,6 +44,10 @@ class GestoPagoApp extends StatefulWidget {
 
 class _GestoPagoAppState extends State<GestoPagoApp>
     with WidgetsBindingObserver {
+  final _loginNavigator = GlobalKey<NavigatorState>();
+  final _navigator = GlobalKey<NavigatorState>();
+  final _images = ValueNotifier<Map<String, int>>(const {});
+  final _tab = ValueNotifier<int>(0);
   late final client = ApiClient(ApiConfig.baseUrl);
   late final repository = widget.authRepository ?? AuthRepository(client);
   late final registration =
@@ -43,9 +60,12 @@ class _GestoPagoAppState extends State<GestoPagoApp>
   );
   late final catalog =
       widget.catalogRepository ?? CatalogRepository(authenticated);
-  late final history = HistoryRepository(authenticated);
-  late final accounts = AccountsRepository(authenticated);
-  late final purchases = PurchasesRepository(authenticated);
+  late final history =
+      widget.historyRepository ?? HistoryRepository(authenticated);
+  late final accounts =
+      widget.accountsRepository ?? AccountsRepository(authenticated);
+  late final purchases =
+      widget.purchasesRepository ?? PurchasesRepository(authenticated);
 
   @override
   void initState() {
@@ -61,8 +81,35 @@ class _GestoPagoAppState extends State<GestoPagoApp>
   @override
   void dispose() {
     sessions.dispose();
+    _tab.dispose();
+    _images.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _selectTab(int index) {
+    if (sessions.closing) return;
+    _navigator.currentState?.popUntil((route) => route.isFirst);
+    _tab.value = index;
+  }
+
+  String? get _email {
+    final token = sessions.current?.token;
+    if (token == null) return null;
+    try {
+      final payload = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(token.split('.')[1]))),
+      );
+      if (payload is Map<String, dynamic>) {
+        final value = payload['correo'] ?? payload['sub'];
+        return value is String && value.contains('@') ? value : null;
+      }
+    } on FormatException {
+      return null;
+    } on RangeError {
+      return null;
+    }
+    return null;
   }
 
   @override
@@ -70,11 +117,27 @@ class _GestoPagoAppState extends State<GestoPagoApp>
     listenable: sessions,
     builder: (context, child) => MaterialApp(
       key: ValueKey(sessions.current == null ? 'login' : 'session'),
+      navigatorKey: sessions.current == null ? _loginNavigator : _navigator,
       title: 'Gesto Pago',
       debugShowCheckedModeBanner: false,
-      theme: gestoPagoTheme(),
+      theme: kIsWeb ? desktopTheme() : gestoPagoTheme(),
+      builder: (context, child) => !kIsWeb || sessions.current == null
+          ? child!
+          : ServiceImages(
+              images: _images,
+              child: DesktopScope(
+                tab: _tab,
+                onSelect: _selectTab,
+                onLogout: sessions.signOut,
+                closing: sessions.closing,
+                email: _email,
+                logoutError: sessions.logoutError,
+                child: child!,
+              ),
+            ),
       home: sessions.current != null
           ? AppShell(
+              desktopTab: _tab,
               catalogRepository: catalog,
               accountsRepository: accounts,
               historyRepository: history,
