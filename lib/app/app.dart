@@ -13,8 +13,6 @@ import '../features/history/data/history_repository.dart';
 import '../features/purchases/data/purchases_repository.dart';
 import '../features/registration/data/registration_repository.dart';
 
-import 'dart:convert';
-
 import 'desktop/desktop_scope.dart';
 import '../core/ui/service_images.dart';
 import 'desktop/desktop_theme.dart';
@@ -44,6 +42,7 @@ class GestoPagoApp extends StatefulWidget {
 
 class _GestoPagoAppState extends State<GestoPagoApp>
     with WidgetsBindingObserver {
+  String? _sessionEmail;
   final _loginNavigator = GlobalKey<NavigatorState>();
   final _navigator = GlobalKey<NavigatorState>();
   final _images = ValueNotifier<Map<String, int>>(const {});
@@ -93,25 +92,6 @@ class _GestoPagoAppState extends State<GestoPagoApp>
     _tab.value = index;
   }
 
-  String? get _email {
-    final token = sessions.current?.token;
-    if (token == null) return null;
-    try {
-      final payload = jsonDecode(
-        utf8.decode(base64Url.decode(base64Url.normalize(token.split('.')[1]))),
-      );
-      if (payload is Map<String, dynamic>) {
-        final value = payload['correo'] ?? payload['sub'];
-        return value is String && value.contains('@') ? value : null;
-      }
-    } on FormatException {
-      return null;
-    } on RangeError {
-      return null;
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: sessions,
@@ -130,7 +110,7 @@ class _GestoPagoAppState extends State<GestoPagoApp>
                 onSelect: _selectTab,
                 onLogout: sessions.signOut,
                 closing: sessions.closing,
-                email: _email,
+                email: _sessionEmail,
                 logoutError: sessions.logoutError,
                 child: child!,
               ),
@@ -151,7 +131,12 @@ class _GestoPagoAppState extends State<GestoPagoApp>
           : LoginPage(
               repository: repository,
               registrationRepository: registration,
-              onSignedIn: sessions.start,
+              onEmailVerified: (email) => _sessionEmail = email,
+              onSignedIn: (session) {
+                _tab.value = 0;
+                _images.value = const {};
+                sessions.start(session);
+              },
               sessionMessage: sessions.notice,
             ),
     ),

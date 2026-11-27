@@ -16,11 +16,13 @@ class LoginPage extends StatefulWidget {
     required this.registrationRepository,
     required this.onSignedIn,
     this.sessionMessage,
+    this.onEmailVerified,
   });
   final AuthRepository repository;
   final RegistrationRepository registrationRepository;
   final ValueChanged<AuthSession> onSignedIn;
   final String? sessionMessage;
+  final ValueChanged<String>? onEmailVerified;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -58,7 +60,10 @@ class _LoginPageState extends State<LoginPage> {
             TwoFactorPage(repository: widget.repository, challenge: challenge),
       ),
     );
-    if (mounted && session != null) widget.onSignedIn(session);
+    if (mounted && session != null) {
+      widget.onEmailVerified?.call(submittedEmail);
+      widget.onSignedIn(session);
+    }
   }
 
   Future<void> _register() async {
