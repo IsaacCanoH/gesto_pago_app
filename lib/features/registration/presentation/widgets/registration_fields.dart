@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../app/theme.dart';
@@ -243,19 +244,49 @@ class RegistrationFieldPair extends StatelessWidget {
 }
 
 class RegistrationFieldList extends StatelessWidget {
-  const RegistrationFieldList({super.key, required this.children});
-
+  const RegistrationFieldList({
+    super.key,
+    required this.children,
+    this.desktopGroups,
+  });
   final List<Widget> children;
-
+  final List<List<int>>? desktopGroups;
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (var index = 0; index < children.length; index++) ...[
-        if (index > 0) const SizedBox(height: 22),
-        children[index],
-      ],
-    ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final groups = desktopGroups;
+      if (kIsWeb &&
+          constraints.maxWidth >= 650 &&
+          MediaQuery.textScalerOf(context).scale(16) <= 22 &&
+          groups != null) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < groups.length; i++) ...[
+              if (i > 0) const SizedBox(height: 24),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var j = 0; j < groups[i].length; j++) ...[
+                    if (j > 0) const SizedBox(width: 28),
+                    Expanded(child: children[groups[i][j]]),
+                  ],
+                ],
+              ),
+            ],
+          ],
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var index = 0; index < children.length; index++) ...[
+            if (index > 0) const SizedBox(height: 22),
+            children[index],
+          ],
+        ],
+      );
+    },
   );
 }
 
