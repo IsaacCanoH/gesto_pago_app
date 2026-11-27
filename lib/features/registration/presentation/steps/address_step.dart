@@ -45,6 +45,13 @@ class AddressStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RegistrationFieldList(
+    desktopGroups: const [
+      [0],
+      [1],
+      [2, 3],
+      [4],
+      [5],
+    ],
     children: [
       RegistrationTextField(
         inlineLabel: true,
