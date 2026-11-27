@@ -78,6 +78,7 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
             const SizedBox(height: 8),
             CodeInput(
               controller: code,
+              hasError: error != null,
               label: _codeLabel,
               enabled: model.canVerify,
               autofillHints: const [AutofillHints.oneTimeCode],
