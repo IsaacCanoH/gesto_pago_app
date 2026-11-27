@@ -10,6 +10,10 @@ class ContactStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RegistrationFieldList(
+    desktopGroups: const [
+      [0],
+      [1, 2],
+    ],
     children: [
       RegistrationTextField(
         form: form,
