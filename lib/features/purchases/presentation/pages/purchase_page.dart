@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
+import 'desktop/purchase_desktop_view.dart';
 
 import '../../../../core/ui/app_widgets.dart';
 import '../../../../core/ui/code_input.dart';
@@ -152,6 +155,48 @@ class _PurchasePageState extends State<PurchasePage> {
     listenable: model,
     builder: (context, child) {
       final failure = model.failure;
+      final fields = <Widget>[
+        buildAccountField(),
+        if (accountMissing && model.selectedAccount == null)
+          const FieldError('Selecciona una cuenta de cargo.'),
+        if (failure?.field == PurchaseField.account)
+          FieldError(failure!.message),
+        const SizedBox(height: 20),
+        Text('PIN de pago', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 4),
+        const Text('Ingresa tu PIN de seis dígitos.'),
+        const SizedBox(height: 12),
+        CodeInput(
+          controller: pin,
+          label: 'PIN de pago',
+          secret: true,
+          enabled: model.canSubmit,
+        ),
+        if (pinInvalid)
+          const FieldError('Ingresa los seis dígitos del PIN.')
+        else if (failure?.field == PurchaseField.pin)
+          FieldError(failure!.message),
+        if (failure != null && failure.field == null)
+          FieldError(failure.message),
+        const SizedBox(height: 24),
+        PaymentProgressButton(
+          processing: model.processing,
+          onPressed: model.canSubmit ? confirm : null,
+        ),
+      ];
+      if (kIsWeb) {
+        return PopScope(
+          canPop: !model.processing,
+          child: PurchaseDesktopView(
+            receipt: buildReceipt(widget.draft),
+            form: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: fields,
+            ),
+            processing: model.processing,
+          ),
+        );
+      }
       return PopScope(
         canPop: !model.processing,
         child: Scaffold(
@@ -162,36 +207,7 @@ class _PurchasePageState extends State<PurchasePage> {
               const SizedBox(height: 24),
               buildReceipt(widget.draft),
               const SizedBox(height: 24),
-              buildAccountField(),
-              if (accountMissing && model.selectedAccount == null)
-                const FieldError('Selecciona una cuenta de cargo.'),
-              if (failure?.field == PurchaseField.account)
-                FieldError(failure!.message),
-              const SizedBox(height: 20),
-              Text(
-                'PIN de pago',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 4),
-              const Text('Ingresa tu PIN de seis dígitos.'),
-              const SizedBox(height: 12),
-              CodeInput(
-                controller: pin,
-                label: 'PIN de pago',
-                secret: true,
-                enabled: model.canSubmit,
-              ),
-              if (pinInvalid)
-                const FieldError('Ingresa los seis dígitos del PIN.')
-              else if (failure?.field == PurchaseField.pin)
-                FieldError(failure!.message),
-              if (failure != null && failure.field == null)
-                FieldError(failure.message),
-              const SizedBox(height: 24),
-              PaymentProgressButton(
-                processing: model.processing,
-                onPressed: model.canSubmit ? confirm : null,
-              ),
+              ...fields,
             ],
           ),
         ),
