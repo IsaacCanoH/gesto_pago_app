@@ -7,6 +7,7 @@ import 'package:gesto_pago_app/core/network/api_client.dart';
 
 import 'package:gesto_pago_app/features/accounts/data/accounts_repository.dart';
 import 'package:gesto_pago_app/features/auth/data/auth_repository.dart';
+import 'package:gesto_pago_app/features/auth/data/customer_profile_repository.dart';
 import 'package:gesto_pago_app/features/catalog/data/catalog_repository.dart';
 import 'package:gesto_pago_app/features/catalog/data/models/product.dart';
 import 'package:gesto_pago_app/features/history/data/history_repository.dart';
@@ -142,6 +143,24 @@ class WebFixtureClient extends ApiClient {
       settled = true;
       return result(body['upc'] as String, 'EXITOSO');
     }
+    if (path == 'clientes/buscar') {
+      return {
+        'codigo': 0,
+        'datos': {
+          'resultados': {
+            'content': [
+              {
+                'nombre': 'Mariana',
+                'apellidoPaterno': 'López',
+                'apellidoMaterno': 'Cruz',
+                'correo': 'cliente@example.com',
+              },
+            ],
+            'page': {'totalElements': 1},
+          },
+        },
+      };
+    }
     if (path == 'pagos/historial') {
       return {
         'codigo': 0,
@@ -165,6 +184,7 @@ class WebFixtureClient extends ApiClient {
 
 GestoPagoApp fixtureApp(WebFixtureClient client) => GestoPagoApp(
   authRepository: AuthRepository(client),
+  customerProfileRepository: CustomerProfileRepository(client),
   catalogRepository: CatalogRepository(client),
   accountsRepository: AccountsRepository(client),
   historyRepository: HistoryRepository(client),
@@ -202,6 +222,8 @@ void main() {
       expect(find.text('Ingresa tu correo electrónico.'), findsOneWidget);
       await login(tester);
       expect(find.text('Recargas y pagos de servicios'), findsOneWidget);
+      expect(find.text('Mariana López Cruz'), findsOneWidget);
+      expect(find.text('cliente@example.com'), findsNothing);
       expect(find.text('Página 1 de 2'), findsOneWidget);
       await click(tester, find.text('Siguiente'));
       expect(find.text('Página 2 de 2'), findsOneWidget);

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gesto_pago_app/app/desktop/desktop_theme.dart';
+import 'package:gesto_pago_app/app/desktop/desktop_scope.dart';
+import 'package:gesto_pago_app/app/desktop/desktop_shell.dart';
 import 'package:gesto_pago_app/core/ui/service_image.dart';
 import 'package:gesto_pago_app/features/accounts/data/models/managed_account.dart';
 import 'package:gesto_pago_app/features/accounts/presentation/pages/desktop/accounts_desktop_view.dart';
@@ -95,4 +97,45 @@ void main() {
     expect(find.text('ABIB'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'la cabecera muestra el nombre a la derecha y conserva la navegación',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1440, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final tab = ValueNotifier(0);
+      addTearDown(tab.dispose);
+      int? selected;
+      var signedOut = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: desktopTheme(),
+          home: DesktopScope(
+            tab: tab,
+            onSelect: (value) => selected = value,
+            onLogout: () => signedOut = true,
+            closing: false,
+            customerName: 'Mariana López Cruz',
+            child: const DesktopShell(
+              title: 'Catálogo',
+              child: Text('Servicios'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopRight(find.text('Mariana López Cruz')).dx,
+        greaterThan(1200),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Historial'));
+      await tester.pumpAndSettle();
+      expect(selected, 1);
+      await tester.tap(find.text('Cerrar sesión'));
+      await tester.pumpAndSettle();
+      expect(signedOut, isTrue);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

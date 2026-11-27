@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -6,6 +8,8 @@ import '../core/network/api_client.dart';
 import '../core/network/authenticated_api_client.dart';
 import '../features/accounts/data/accounts_repository.dart';
 import '../features/auth/data/auth_repository.dart';
+import '../features/auth/data/customer_profile_repository.dart';
+import '../features/auth/data/models/auth_session.dart';
 import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/view_models/session_view_model.dart';
 import '../features/catalog/data/catalog_repository.dart';
@@ -23,6 +27,7 @@ class GestoPagoApp extends StatefulWidget {
   const GestoPagoApp({
     super.key,
     this.authRepository,
+    this.customerProfileRepository,
     this.catalogRepository,
     this.registrationRepository,
     this.accountsRepository,
@@ -33,6 +38,7 @@ class GestoPagoApp extends StatefulWidget {
   final HistoryRepository? historyRepository;
   final PurchasesRepository? purchasesRepository;
   final AuthRepository? authRepository;
+  final CustomerProfileRepository? customerProfileRepository;
   final CatalogRepository? catalogRepository;
   final RegistrationRepository? registrationRepository;
 
@@ -43,6 +49,7 @@ class GestoPagoApp extends StatefulWidget {
 class _GestoPagoAppState extends State<GestoPagoApp>
     with WidgetsBindingObserver {
   String? _sessionEmail;
+  String? _customerName;
   final _loginNavigator = GlobalKey<NavigatorState>();
   final _navigator = GlobalKey<NavigatorState>();
   final _images = ValueNotifier<Map<String, int>>(const {});
@@ -57,6 +64,9 @@ class _GestoPagoAppState extends State<GestoPagoApp>
     sessions.tokenForRequest,
     sessions.reject,
   );
+  late final profiles =
+      widget.customerProfileRepository ??
+      CustomerProfileRepository(authenticated);
   late final catalog =
       widget.catalogRepository ?? CatalogRepository(authenticated);
   late final history =
@@ -92,6 +102,29 @@ class _GestoPagoAppState extends State<GestoPagoApp>
     _tab.value = index;
   }
 
+  void _startSession(AuthSession session) {
+    _tab.value = 0;
+    _images.value = const {};
+    _customerName = null;
+    sessions.start(session);
+    final email = _sessionEmail;
+    if (kIsWeb && email != null) {
+      unawaited(_loadCustomerName(email, session.token));
+    }
+  }
+
+  Future<void> _loadCustomerName(String email, String token) async {
+    String? name;
+    try {
+      name = await profiles.loadName(email, token);
+    } on ApiException {
+      name = null;
+    }
+    if (mounted && sessions.initialToken == token) {
+      setState(() => _customerName = name);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: sessions,
@@ -110,7 +143,7 @@ class _GestoPagoAppState extends State<GestoPagoApp>
                 onSelect: _selectTab,
                 onLogout: sessions.signOut,
                 closing: sessions.closing,
-                email: _sessionEmail,
+                customerName: _customerName,
                 logoutError: sessions.logoutError,
                 child: child!,
               ),
@@ -132,11 +165,7 @@ class _GestoPagoAppState extends State<GestoPagoApp>
               repository: repository,
               registrationRepository: registration,
               onEmailVerified: (email) => _sessionEmail = email,
-              onSignedIn: (session) {
-                _tab.value = 0;
-                _images.value = const {};
-                sessions.start(session);
-              },
+              onSignedIn: _startSession,
               sessionMessage: sessions.notice,
             ),
     ),

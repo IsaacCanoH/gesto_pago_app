@@ -8,20 +8,20 @@ class DesktopScope extends InheritedWidget {
     required this.onLogout,
     required this.closing,
     required super.child,
-    this.email,
+    this.customerName,
     this.logoutError,
   });
   final ValueNotifier<int> tab;
   final ValueChanged<int> onSelect;
   final VoidCallback onLogout;
   final bool closing;
-  final String? email;
+  final String? customerName;
   final String? logoutError;
   static DesktopScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<DesktopScope>();
   @override
   bool updateShouldNotify(DesktopScope oldWidget) =>
       closing != oldWidget.closing ||
-      email != oldWidget.email ||
+      customerName != oldWidget.customerName ||
       logoutError != oldWidget.logoutError;
 }
