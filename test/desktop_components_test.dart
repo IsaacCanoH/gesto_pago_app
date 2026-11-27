@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gesto_pago_app/app/desktop/desktop_theme.dart';
+import 'package:gesto_pago_app/core/ui/service_image.dart';
+import 'package:gesto_pago_app/features/accounts/data/models/managed_account.dart';
+import 'package:gesto_pago_app/features/accounts/presentation/pages/desktop/accounts_desktop_view.dart';
+
+void main() {
+  testWidgets(
+    'las cuentas de escritorio se seleccionan sin ofrecer desactivación',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1440, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: desktopTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: AccountsDesktopView(
+                accounts: const [
+                  ManagedAccount(
+                    id: 1,
+                    lastFour: '0724',
+                    balance: 2450,
+                    status: 'ACTIVA',
+                  ),
+                  ManagedAccount(
+                    id: 2,
+                    lastFour: '0186',
+                    balance: 0,
+                    status: 'INACTIVA',
+                  ),
+                ],
+                status: const SizedBox.shrink(),
+                onRefresh: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Desactivar'), findsNothing);
+      await tester.tap(find.text('Cuenta •••• 0186'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Esta cuenta no está disponible para realizar pagos.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Desactivar'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('la imagen ausente conserva un cuadro con iniciales legibles', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: desktopTheme(),
+        home: const Scaffold(
+          body: Center(child: ServiceImage(name: 'Telcel')),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(ServiceImage)), const Size(48, 48));
+    expect(find.text('TE'), findsOneWidget);
+    expect(ServiceImage.initials('CFE'), 'CFE');
+    expect(ServiceImage.initials('Totalplay'), 'TO');
+    expect(tester.takeException(), isNull);
+  });
+}
