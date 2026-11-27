@@ -68,4 +68,31 @@ void main() {
     expect(ServiceImage.initials('Totalplay'), 'TO');
     expect(tester.takeException(), isNull);
   });
+  testWidgets('el cambio de servicio renueva la imagen de la misma fila', (
+    tester,
+  ) async {
+    Widget row(String name, int serviceId) => MaterialApp(
+      home: Scaffold(
+        body: ServiceImage(name: name, serviceId: serviceId),
+      ),
+    );
+
+    await tester.pumpWidget(row('ABIB', 1));
+    await tester.pumpAndSettle();
+    final previousImage = tester.state(find.byType(Image));
+
+    await tester.pumpWidget(row('Telcel', 133));
+    await tester.pumpAndSettle();
+    final currentImage = tester.state(find.byType(Image));
+
+    expect(previousImage.mounted, isFalse);
+    expect(currentImage, isNot(same(previousImage)));
+    expect(
+      (tester.widget<Image>(find.byType(Image)).image as NetworkImage).url,
+      'https://gestopago.portalventas.net/sistema/images/gestopago/servicios/133.png',
+    );
+    expect(find.text('TE'), findsOneWidget);
+    expect(find.text('ABIB'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

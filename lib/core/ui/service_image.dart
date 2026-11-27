@@ -35,6 +35,9 @@ class ServiceImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final resolvedId =
         serviceId ?? ServiceImages.maybeOf(context)?.serviceId(name);
+    final imageUrl = resolvedId == null
+        ? null
+        : 'https://gestopago.portalventas.net/sistema/images/gestopago/servicios/$resolvedId.png';
     final fallback = Center(
       child: Text(
         initials(name),
@@ -57,10 +60,11 @@ class ServiceImage extends StatelessWidget {
           borderRadius: BorderRadius.circular(4),
         ),
         padding: const EdgeInsets.all(5),
-        child: resolvedId == null
+        child: imageUrl == null
             ? fallback
             : Image.network(
-                'https://gestopago.portalventas.net/sistema/images/gestopago/servicios/$resolvedId.png',
+                imageUrl,
+                key: ValueKey(imageUrl),
                 width: size,
                 height: size,
                 fit: BoxFit.contain,
