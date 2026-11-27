@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
+import 'desktop/history_desktop_view.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/formatting/payment_date.dart';
@@ -68,6 +71,40 @@ class _HistoryPageState extends State<HistoryPage> {
     builder: (context, child) {
       final error = model.error;
       final expired = error?.statusCode == 401;
+      if (kIsWeb) {
+        return HistoryDesktopView(
+          model: model,
+          pagination: _pagination(),
+          onDetail: (transaction) => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => TransactionDetailPage(
+                transaction: transaction,
+                consultPurchase: widget.consultPurchase,
+              ),
+            ),
+          ),
+          status: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (model.loading)
+                const LinearProgressIndicator(
+                  semanticsLabel: 'Cargando historial',
+                ),
+              if (error != null) ...[
+                FieldError(error.message),
+                TextButton(
+                  onPressed: expired ? widget.onSessionExpired : model.retry,
+                  child: Text(
+                    expired ? 'Volver a iniciar sesión' : 'Reintentar',
+                  ),
+                ),
+              ],
+              if (model.transactions.isEmpty && !model.loading && error == null)
+                const DesktopHistoryEmpty(),
+            ],
+          ),
+        );
+      }
       return PageBody(
         children: [
           const PageHeading('Historial de pagos'),
@@ -215,4 +252,16 @@ class _HistoryEntry extends StatelessWidget {
       ],
     );
   }
+}
+
+class DesktopHistoryEmpty extends StatelessWidget {
+  const DesktopHistoryEmpty({super.key});
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.all(28),
+    child: Text(
+      'Todavía no tienes pagos en tu historial.',
+      style: TextStyle(color: muted),
+    ),
+  );
 }
