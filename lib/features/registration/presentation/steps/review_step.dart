@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/ui/app_widgets.dart';
@@ -45,6 +46,60 @@ class ReviewStep extends StatelessWidget {
     final sections = RegistrationStep.values
         .where((section) => section != RegistrationStep.review)
         .toList();
+    if (kIsWeb) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth >= 650
+              ? (constraints.maxWidth - 28) / 2
+              : constraints.maxWidth;
+          return Wrap(
+            spacing: 28,
+            runSpacing: 24,
+            children: [
+              for (final section in sections)
+                SizedBox(
+                  width: width,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                section.title,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Editar ${section.title.toLowerCase()}',
+                              onPressed: () => onEdit(section),
+                              icon: const Icon(Icons.edit_outlined, size: 20),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          _summary(section).isEmpty
+                              ? 'Sin capturar'
+                              : _summary(section),
+                          style: const TextStyle(color: muted, height: 1.5),
+                        ),
+                        const SizedBox(height: 24),
+                        const Divider(),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      );
+    }
     return Surface(
       child: Column(
         children: [
