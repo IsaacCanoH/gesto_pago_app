@@ -81,7 +81,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 DropdownMenuItem(
                   value: offer,
                   child: Text(
-                    '${offer.name} · \${offer.price!.toStringAsFixed(2)} MXN',
+                    '${offer.name} · \$${offer.price!.toStringAsFixed(2)} MXN',
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
