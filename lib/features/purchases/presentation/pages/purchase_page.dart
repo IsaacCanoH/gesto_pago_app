@@ -168,6 +168,7 @@ class _PurchasePageState extends State<PurchasePage> {
         const SizedBox(height: 12),
         CodeInput(
           controller: pin,
+          hasError: pinInvalid || failure?.field == PurchaseField.pin,
           label: 'PIN de pago',
           secret: true,
           enabled: model.canSubmit,
