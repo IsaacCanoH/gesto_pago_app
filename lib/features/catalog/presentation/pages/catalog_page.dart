@@ -1,3 +1,8 @@
+import 'package:flutter/foundation.dart';
+
+import 'desktop/catalog_desktop_view.dart';
+import '../../../../core/ui/service_images.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme.dart';
@@ -35,7 +40,7 @@ class _CatalogPageState extends State<CatalogPage> {
   @override
   void initState() {
     super.initState();
-    model.load();
+    _load();
   }
 
   @override
@@ -51,9 +56,21 @@ class _CatalogPageState extends State<CatalogPage> {
     if (scroll.hasClients) scroll.jumpTo(0);
   }
 
+  Future<void> _load() async {
+    await model.load();
+    if (!mounted || !kIsWeb) return;
+    ServiceImages.maybeOf(context)?.register({
+      for (final product in model.products) ...{
+        product.service.trim().toLowerCase(): product.serviceId,
+        for (final offer in product.offers)
+          offer.name.trim().toLowerCase(): product.serviceId,
+      },
+    });
+  }
+
   Future<void> refresh() {
     if (page != 0) selectPage(0);
-    return model.load();
+    return _load();
   }
 
   Widget buildPagination(int currentPage, int pageCount) => Padding(
@@ -137,7 +154,7 @@ class _CatalogPageState extends State<CatalogPage> {
         children: [
           FieldError(error.message),
           TextButton(
-            onPressed: expired ? widget.onSessionExpired : model.load,
+            onPressed: expired ? widget.onSessionExpired : _load,
             child: Text(expired ? 'Volver a iniciar sesión' : 'Reintentar'),
           ),
         ],
@@ -176,6 +193,27 @@ class _CatalogPageState extends State<CatalogPage> {
           .toList();
       final showPagination = pageCount > 1;
 
+      if (kIsWeb) {
+        return CatalogDesktopView(
+          products: pageProducts,
+          search: search,
+          filter: filter,
+          onSearch: () => selectPage(0),
+          onFilter: (value) => setState(() {
+            filter = value;
+            page = 0;
+          }),
+          onProduct: widget.onProductSelected,
+          onRefresh: model.loading ? null : refresh,
+          page: currentPage,
+          pageCount: pageCount,
+          status: showStatus ? buildStatus() : null,
+          previous: currentPage > 0 ? () => selectPage(currentPage - 1) : null,
+          next: currentPage + 1 < pageCount
+              ? () => selectPage(currentPage + 1)
+              : null,
+        );
+      }
       return SafeArea(
         child: Center(
           child: ConstrainedBox(
