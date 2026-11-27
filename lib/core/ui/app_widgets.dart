@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
@@ -90,7 +91,14 @@ class FieldError extends StatelessWidget {
           const Icon(Icons.error_outline, size: 18, color: danger),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(message, style: const TextStyle(color: danger)),
+            child: Text(
+              message,
+              style: TextStyle(
+                color: danger,
+                fontSize: kIsWeb ? 13 : null,
+                height: kIsWeb ? 1.45 : null,
+              ),
+            ),
           ),
         ],
       ),
@@ -106,7 +114,7 @@ class Surface extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     color: Colors.white,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(kIsWeb ? 4 : 14),
       side: const BorderSide(color: line),
     ),
     clipBehavior: Clip.antiAlias,
