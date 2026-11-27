@@ -1,11 +1,13 @@
+import 'package:flutter/foundation.dart';
+
+import 'desktop/auth_desktop_layout.dart';
+import '../../../../core/ui/desktop/desktop_widgets.dart';
+
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/ui/app_widgets.dart';
-import '../../../../core/ui/desktop/desktop_widgets.dart';
-import 'desktop/auth_desktop_layout.dart';
 
 class AuthPageLayout extends StatelessWidget {
   const AuthPageLayout({
@@ -36,14 +38,7 @@ class AuthPageLayout extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (appBar != null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: IconButton(
-                  tooltip: 'Volver',
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(DesktopIcons.back, size: 22),
-                ),
-              ),
+              Align(alignment: Alignment.centerLeft, child: BackButton()),
             DesktopHeading(title, subtitle: subtitle),
             const SizedBox(height: 32),
             child,
@@ -128,7 +123,7 @@ class _BrandMark extends StatelessWidget {
             ),
           ],
         ),
-        child: const Icon(
+        child: const DesktopIcon(
           Icons.account_balance_wallet_rounded,
           color: Colors.white,
         ),

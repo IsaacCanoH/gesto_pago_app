@@ -1,8 +1,13 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gesto_pago_app/app/desktop/desktop_theme.dart';
 import 'package:gesto_pago_app/app/desktop/desktop_scope.dart';
 import 'package:gesto_pago_app/app/desktop/desktop_shell.dart';
+import 'package:gesto_pago_app/app/desktop/desktop_theme.dart';
+import 'package:gesto_pago_app/core/ui/desktop/desktop_table.dart';
 import 'package:gesto_pago_app/core/ui/service_image.dart';
 import 'package:gesto_pago_app/features/accounts/data/models/managed_account.dart';
 import 'package:gesto_pago_app/features/accounts/presentation/pages/desktop/accounts_desktop_view.dart';
@@ -138,4 +143,38 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('el enlace resalta sus letras con el puntero y el teclado', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: desktopTheme(),
+        home: Scaffold(
+          body: Center(
+            child: DesktopTableLink(label: 'Ver detalle', onPressed: () {}),
+          ),
+        ),
+      ),
+    );
+    TextStyle renderedStyle() =>
+        (tester.renderObject<RenderParagraph>(find.text('Ver detalle')).text
+                as TextSpan)
+            .style!;
+    final normal = renderedStyle();
+    final pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await pointer.addPointer(location: Offset.zero);
+    await pointer.moveTo(tester.getCenter(find.text('Ver detalle')));
+    await tester.pumpAndSettle();
+    expect(renderedStyle().fontWeight, FontWeight.w700);
+    expect(renderedStyle().color, isNot(normal.color));
+    expect(renderedStyle().shadows, isNotEmpty);
+    await pointer.removePointer();
+    await tester.pumpAndSettle();
+    expect(renderedStyle().fontWeight, normal.fontWeight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(renderedStyle().fontWeight, FontWeight.w700);
+    expect(tester.takeException(), isNull);
+  });
 }

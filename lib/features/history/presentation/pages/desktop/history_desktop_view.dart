@@ -36,7 +36,7 @@ class HistoryDesktopView extends StatelessWidget {
           IconButton(
             tooltip: 'Actualizar historial',
             onPressed: model.canChangePage ? model.retry : null,
-            icon: const Icon(DesktopIcons.refresh),
+            icon: const DesktopIcon(Icons.refresh),
           ),
         ],
       ),
@@ -44,15 +44,14 @@ class HistoryDesktopView extends StatelessWidget {
       status,
       if (model.transactions.isNotEmpty) ...[
         DesktopTable(
-          minWidth: 900,
-          horizontalPadding: 16,
+          minWidth: 1040,
           headers: const ['Producto', 'Fecha y hora', 'Importe', 'Estado', ''],
           widths: const {
             0: FlexColumnWidth(3),
             1: FlexColumnWidth(2),
-            2: FlexColumnWidth(1.8),
-            3: FlexColumnWidth(1.8),
-            4: FlexColumnWidth(2.3),
+            2: FlexColumnWidth(1.6),
+            3: FlexColumnWidth(1.7),
+            4: FlexColumnWidth(2),
           },
           rows: [
             for (final item in model.transactions)

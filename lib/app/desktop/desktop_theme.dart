@@ -4,7 +4,6 @@ import '../theme.dart';
 
 const desktopCanvas = Color(0xFFF4F3F6);
 const desktopPlum = Color(0xFF352245);
-const desktopLinkHover = Color(0xFF8050B5);
 
 ThemeData desktopTheme() {
   final base = gestoPagoTheme();
@@ -19,8 +18,6 @@ ThemeData desktopTheme() {
   );
   return base.copyWith(
     scaffoldBackgroundColor: desktopCanvas,
-    splashFactory: NoSplash.splashFactory,
-    highlightColor: Colors.transparent,
     textTheme: text,
     inputDecorationTheme: base.inputDecorationTheme.copyWith(
       border: border,
@@ -61,42 +58,40 @@ ThemeData desktopTheme() {
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style:
-          TextButton.styleFrom(
-            minimumSize: const Size(44, 44),
-            splashFactory: NoSplash.splashFactory,
-          ).copyWith(
+      style: TextButton.styleFrom(splashFactory: NoSplash.splashFactory)
+          .copyWith(
             overlayColor: const WidgetStatePropertyAll(Colors.transparent),
             foregroundColor: WidgetStateProperty.resolveWith((states) {
               if (states.contains(WidgetState.disabled)) {
                 return muted.withValues(alpha: .6);
               }
-              if (states.contains(WidgetState.pressed)) return desktopPlum;
-              if (states.contains(WidgetState.hovered) ||
-                  states.contains(WidgetState.focused)) {
-                return desktopLinkHover;
-              }
-              return action;
+              if (states.contains(WidgetState.pressed)) return ink;
+              return states.contains(WidgetState.hovered) ||
+                      states.contains(WidgetState.focused)
+                  ? const Color(0xFF793EAF)
+                  : action;
             }),
-            textStyle: WidgetStateProperty.resolveWith(
-              (states) => TextStyle(
+            textStyle: WidgetStateProperty.resolveWith((states) {
+              final highlighted =
+                  states.contains(WidgetState.hovered) ||
+                  states.contains(WidgetState.focused) ||
+                  states.contains(WidgetState.pressed);
+              return TextStyle(
                 fontFamily: 'Arial',
                 fontSize: 15,
-                fontWeight: FontWeight.w500,
-                decoration: states.contains(WidgetState.focused)
-                    ? TextDecoration.underline
-                    : TextDecoration.none,
-                decorationThickness: 1.5,
-              ),
-            ),
+                fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
+                shadows: highlighted
+                    ? [
+                        Shadow(
+                          color: brand.withValues(alpha: .35),
+                          blurRadius: 2,
+                        ),
+                      ]
+                    : const [],
+              );
+            }),
             animationDuration: const Duration(milliseconds: 120),
           ),
-    ),
-    iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(
-        foregroundColor: action,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-      ),
     ),
     chipTheme: base.chipTheme.copyWith(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),

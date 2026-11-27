@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../core/ui/desktop/desktop_icons.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/ui/app_widgets.dart';
 import '../../../../core/ui/code_input.dart';
-import '../../../../core/ui/desktop/desktop_icons.dart';
 import '../controllers/registration_form_controller.dart';
 import '../widgets/registration_fields.dart';
 
@@ -83,12 +83,8 @@ class _PasswordFieldState extends State<_PasswordField> {
           ? 'Ocultar ${widget.label.toLowerCase()}'
           : 'Mostrar ${widget.label.toLowerCase()}',
       onPressed: () => setState(() => _visible = !_visible),
-      icon: Icon(
-        kIsWeb
-            ? (_visible ? DesktopIcons.eyeOff : DesktopIcons.eye)
-            : (_visible
-                  ? Icons.visibility_off_outlined
-                  : Icons.visibility_outlined),
+      icon: DesktopIcon(
+        _visible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
         color: action,
       ),
     ),

@@ -80,8 +80,8 @@ class RegistrationDesktopLayout extends StatelessWidget {
                                         ),
                                         child: Center(
                                           child: item.index < step.index
-                                              ? const Icon(
-                                                  DesktopIcons.check,
+                                              ? const DesktopIcon(
+                                                  Icons.check,
                                                   size: 16,
                                                   color: Colors.white,
                                                 )

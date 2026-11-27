@@ -28,7 +28,11 @@ class RegistrationCompletedPage extends StatelessWidget {
             children: [
               const Align(
                 alignment: Alignment.centerLeft,
-                child: Icon(DesktopIcons.checkCircle, size: 40, color: success),
+                child: DesktopIcon(
+                  Icons.check_circle_outline,
+                  size: 40,
+                  color: success,
+                ),
               ),
               const SizedBox(height: 24),
               const DesktopHeading(
@@ -70,7 +74,7 @@ class RegistrationCompletedPage extends StatelessWidget {
                     color: Color(0xFFD9F2E4),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: const DesktopIcon(
                     Icons.check_rounded,
                     size: 40,
                     color: success,

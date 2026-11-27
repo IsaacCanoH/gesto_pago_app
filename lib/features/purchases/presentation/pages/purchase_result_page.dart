@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/ui/desktop/desktop_icons.dart';
+
 import 'desktop/purchase_result_desktop_view.dart';
 
 import 'package:flutter/services.dart';
@@ -8,7 +10,6 @@ import 'package:flutter/services.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/formatting/payment_date.dart';
 import '../../../../core/ui/app_widgets.dart';
-import '../../../../core/ui/desktop/desktop_icons.dart';
 import '../../data/models/purchase_draft.dart';
 import '../../data/models/purchase_result.dart';
 import '../../data/purchases_repository.dart';
@@ -131,10 +132,7 @@ class _PurchaseResultPageState extends State<PurchaseResultPage> {
               if (result != null) ...[
                 OutlinedButton.icon(
                   onPressed: () => copyUpc(result.upc),
-                  icon: const Icon(
-                    kIsWeb ? DesktopIcons.copy : Icons.copy_outlined,
-                    size: 18,
-                  ),
+                  icon: const DesktopIcon(Icons.copy_outlined, size: 18),
                   label: const Text('Copiar UPC'),
                 ),
                 const SizedBox(height: 12),
@@ -156,7 +154,7 @@ class _PurchaseResultPageState extends State<PurchaseResultPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, size: 48, color: color),
+                  DesktopIcon(icon, size: 48, color: color),
                   const SizedBox(height: 10),
                   PageHeading(
                     status?.label ?? 'Resultado sin confirmar',
@@ -191,7 +189,7 @@ class _PurchaseResultPageState extends State<PurchaseResultPage> {
             if (result != null)
               TextButton.icon(
                 onPressed: () => copyUpc(result.upc),
-                icon: const Icon(Icons.copy_outlined),
+                icon: const DesktopIcon(Icons.copy_outlined),
                 label: const Text('Copiar UPC'),
               ),
             OutlinedButton(

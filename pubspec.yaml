@@ -90,3 +90,11 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+  assets:
+    - assets/fonts/material_symbols/LICENSE.txt
+  fonts:
+    - family: GestoPagoWebIcons
+      fonts:
+        - asset: assets/fonts/material_symbols/MaterialSymbolsOutlined300.ttf
+          weight: 300

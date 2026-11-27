@@ -47,16 +47,7 @@ class PurchaseResultDesktopView extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            switch (icon) {
-                              Icons.check_circle_outline =>
-                                DesktopIcons.checkCircle,
-                              Icons.schedule_outlined => DesktopIcons.history,
-                              _ => DesktopIcons.warning,
-                            },
-                            size: 30,
-                            color: color,
-                          ),
+                          DesktopIcon(icon, size: 30, color: color),
                           const SizedBox(width: 14),
                           Flexible(child: DesktopHeading(title, size: 26)),
                         ],

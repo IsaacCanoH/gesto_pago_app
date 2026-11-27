@@ -22,7 +22,7 @@ class DesktopHeading extends StatelessWidget {
           title,
           style: TextStyle(
             fontSize: size,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             color: ink,
             height: 1.25,
           ),
@@ -32,7 +32,7 @@ class DesktopHeading extends StatelessWidget {
         const SizedBox(height: 10),
         Text(
           subtitle!,
-          style: const TextStyle(fontSize: 15, color: muted, height: 1.5),
+          style: const TextStyle(fontSize: 16, color: muted, height: 1.5),
         ),
       ],
     ],
@@ -51,7 +51,7 @@ class DesktopPanel extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(6),
       border: Border.all(color: line),
     ),
     clipBehavior: Clip.antiAlias,
@@ -150,7 +150,7 @@ class DesktopReceiptRow extends StatelessWidget {
           IconButton(
             tooltip: 'Copiar UPC',
             onPressed: copy,
-            icon: const Icon(DesktopIcons.copy, size: 18),
+            icon: const DesktopIcon(Icons.copy_outlined, size: 18),
           ),
       ],
     ),
@@ -167,25 +167,17 @@ class DesktopBrandMark extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: light ? Colors.white.withValues(alpha: .12) : action,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: const Icon(
-            DesktopIcons.accounts,
-            size: 24,
-            color: Colors.white,
-          ),
+        DesktopIcon(
+          Icons.account_balance_wallet_outlined,
+          size: 34,
+          color: light ? Colors.white : action,
         ),
         const SizedBox(width: 12),
         Text(
           'Gesto Pago',
           style: TextStyle(
-            fontSize: 23,
-            fontWeight: FontWeight.w600,
+            fontSize: 24,
+            fontWeight: FontWeight.w500,
             color: light ? Colors.white : ink,
           ),
         ),
@@ -204,7 +196,7 @@ class DesktopStatus extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.circle, size: 7, color: color),
+        DesktopIcon(Icons.circle, size: 7, color: color),
         const SizedBox(width: 8),
         Flexible(
           child: Text(

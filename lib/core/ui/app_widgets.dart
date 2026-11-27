@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../app/theme.dart';
 import 'desktop/desktop_icons.dart';
+
+import '../../app/theme.dart';
 
 class PageBody extends StatelessWidget {
   const PageBody({super.key, required this.children});
@@ -61,7 +62,7 @@ class BrandMark extends StatelessWidget {
           color: brand,
           borderRadius: BorderRadius.circular(13),
         ),
-        child: const Icon(
+        child: const DesktopIcon(
           Icons.account_balance_wallet_outlined,
           color: Colors.white,
         ),
@@ -89,11 +90,7 @@ class FieldError extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            kIsWeb ? DesktopIcons.warning : Icons.error_outline,
-            size: 18,
-            color: danger,
-          ),
+          const DesktopIcon(Icons.error_outline, size: 18, color: danger),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
@@ -176,7 +173,7 @@ class ProductMark extends StatelessWidget {
       color: const Color(0xFFEEE6F7),
       borderRadius: BorderRadius.circular(12),
     ),
-    child: Icon(
+    child: DesktopIcon(
       fixed ? Icons.smartphone_outlined : Icons.receipt_long_outlined,
       color: action,
     ),
