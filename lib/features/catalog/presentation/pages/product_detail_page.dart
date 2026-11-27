@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
+import 'desktop/product_detail_desktop_view.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/ui/app_widgets.dart';
@@ -63,10 +66,103 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     if (mounted) setState(() => reviewing = false);
   }
 
+  Widget _buildForm(Product product, String? legend) => Form(
+    key: form,
+    autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (product.fixed) ...[
+          DropdownButtonFormField<ProductOffer>(
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Importe de recarga'),
+            items: [
+              for (final offer in product.offers)
+                DropdownMenuItem(
+                  value: offer,
+                  child: Text(
+                    '${offer.name} · \${offer.price!.toStringAsFixed(2)} MXN',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: (value) => setState(() => denomination = value),
+            validator: model.validateOffer,
+            errorBuilder: (context, error) => FieldError(error),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (legend != null) ...[
+          Surface(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.info_outline, size: 20, color: action),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(legend, style: const TextStyle(color: muted)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+        TextFormField(
+          controller: reference,
+          textInputAction: product.fixed
+              ? TextInputAction.done
+              : TextInputAction.next,
+          autocorrect: false,
+          decoration: InputDecoration(
+            labelText: product.fixed
+                ? 'Teléfono o identificador'
+                : 'Referencia',
+          ),
+          errorBuilder: (context, error) => FieldError(error),
+          validator: model.validateReference,
+          onFieldSubmitted: product.fixed ? (_) => review() : null,
+        ),
+        if (!product.fixed) ...[
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: amount,
+            textInputAction: TextInputAction.done,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              labelText: 'Importe a pagar',
+              prefixText: '\$ ',
+              suffixText: 'MXN',
+            ),
+            validator: model.validateAmount,
+            errorBuilder: (context, error) => FieldError(error),
+            onFieldSubmitted: (_) => review(),
+          ),
+        ],
+        const SizedBox(height: 28),
+        FilledButton(
+          onPressed: reviewing ? null : review,
+          child: const Text('Revisar compra'),
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
     final legend = model.legendFor(denomination);
+    if (kIsWeb) {
+      return ProductDetailDesktopView(
+        product: product,
+        form: _buildForm(product, legend),
+        reference: reference,
+        amount: amount,
+        offer: denomination,
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Detalle del producto')),
       body: PageBody(
@@ -78,100 +174,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
           const SizedBox(height: 14),
           PageHeading(product.service, subtitle: product.description),
           const SizedBox(height: 26),
-          Form(
-            key: form,
-            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (product.fixed) ...[
-                  DropdownButtonFormField<ProductOffer>(
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Importe de recarga',
-                    ),
-                    items: [
-                      for (final offer in product.offers)
-                        DropdownMenuItem(
-                          value: offer,
-                          child: Text(
-                            '${offer.name} · \$${offer.price!.toStringAsFixed(2)} MXN',
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    onChanged: (value) => setState(() => denomination = value),
-                    validator: model.validateOffer,
-                    errorBuilder: (context, error) => FieldError(error),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                if (legend != null) ...[
-                  Surface(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.info_outline,
-                            size: 20,
-                            color: action,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              legend,
-                              style: const TextStyle(color: muted),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                TextFormField(
-                  controller: reference,
-                  textInputAction: product.fixed
-                      ? TextInputAction.done
-                      : TextInputAction.next,
-                  autocorrect: false,
-                  decoration: InputDecoration(
-                    labelText: product.fixed
-                        ? 'Teléfono o identificador'
-                        : 'Referencia',
-                  ),
-                  errorBuilder: (context, error) => FieldError(error),
-                  validator: model.validateReference,
-                  onFieldSubmitted: product.fixed ? (_) => review() : null,
-                ),
-                if (!product.fixed) ...[
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: amount,
-                    textInputAction: TextInputAction.done,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: const InputDecoration(
-                      labelText: 'Importe a pagar',
-                      prefixText: '\$ ',
-                      suffixText: 'MXN',
-                    ),
-                    validator: model.validateAmount,
-                    errorBuilder: (context, error) => FieldError(error),
-                    onFieldSubmitted: (_) => review(),
-                  ),
-                ],
-                const SizedBox(height: 28),
-                FilledButton(
-                  onPressed: reviewing ? null : review,
-                  child: const Text('Revisar compra'),
-                ),
-              ],
-            ),
-          ),
+          _buildForm(product, legend),
         ],
       ),
     );
