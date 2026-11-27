@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/ui/app_widgets.dart';
+import '../../../../core/ui/desktop/desktop_icons.dart';
 import '../controllers/registration_form_controller.dart';
 import '../models/registration_step.dart';
 
@@ -78,7 +79,12 @@ class ReviewStep extends StatelessWidget {
                             IconButton(
                               tooltip: 'Editar ${section.title.toLowerCase()}',
                               onPressed: () => onEdit(section),
-                              icon: const Icon(Icons.edit_outlined, size: 20),
+                              icon: const Icon(
+                                kIsWeb
+                                    ? DesktopIcons.edit
+                                    : Icons.edit_outlined,
+                                size: 20,
+                              ),
                             ),
                           ],
                         ),
@@ -137,7 +143,10 @@ class ReviewStep extends StatelessWidget {
                   IconButton(
                     tooltip: 'Editar ${sections[index].title.toLowerCase()}',
                     onPressed: () => onEdit(sections[index]),
-                    icon: const Icon(Icons.edit_outlined, color: action),
+                    icon: const Icon(
+                      kIsWeb ? DesktopIcons.edit : Icons.edit_outlined,
+                      color: action,
+                    ),
                   ),
                 ],
               ),

@@ -49,7 +49,7 @@ class CatalogDesktopView extends StatelessWidget {
           IconButton(
             tooltip: 'Actualizar catálogo',
             onPressed: onRefresh,
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(DesktopIcons.refresh),
           ),
         ],
       ),
@@ -63,7 +63,7 @@ class CatalogDesktopView extends StatelessWidget {
               onChanged: (_) => onSearch(),
               decoration: const InputDecoration(
                 labelText: 'Buscar servicio',
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: Icon(DesktopIcons.search),
               ),
             );
             final filters = Wrap(

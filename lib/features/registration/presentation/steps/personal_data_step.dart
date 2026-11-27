@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/ui/desktop/desktop_icons.dart';
 import '../../domain/validation/registration_validator.dart';
 import '../controllers/registration_form_controller.dart';
 import '../widgets/registration_fields.dart';
@@ -87,7 +89,10 @@ class PersonalDataStep extends StatelessWidget {
               hint: 'DD/MM/AAAA',
               readOnly: true,
               onTap: () => _pickBirthDate(context),
-              suffix: const Icon(Icons.calendar_today_outlined, size: 20),
+              suffix: const Icon(
+                kIsWeb ? DesktopIcons.calendar : Icons.calendar_today_outlined,
+                size: 20,
+              ),
             ),
             second: RegistrationSelect(
               inlineLabel: true,

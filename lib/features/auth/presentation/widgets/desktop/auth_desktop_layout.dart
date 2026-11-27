@@ -18,16 +18,18 @@ class AuthDesktopLayout extends StatelessWidget {
           child: DesktopPanel(padding: const EdgeInsets.all(40), child: child),
         );
         if (constraints.maxWidth < 1000) {
-          return SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Center(
-                child: Column(
-                  children: [
-                    const DesktopBrandMark(),
-                    const SizedBox(height: 32),
-                    card,
-                  ],
+          return DesktopBackdrop(
+            child: SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Center(
+                  child: Column(
+                    children: [
+                      const DesktopBrandMark(),
+                      const SizedBox(height: 32),
+                      card,
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -99,10 +101,12 @@ class AuthDesktopLayout extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(44),
-                  child: card,
+              child: DesktopBackdrop(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(44),
+                    child: card,
+                  ),
                 ),
               ),
             ),

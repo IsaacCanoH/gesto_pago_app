@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/ui/app_widgets.dart';
+import '../../../../core/ui/desktop/desktop_icons.dart';
 import '../controllers/registration_form_controller.dart';
 
 class RegistrationTextField extends StatelessWidget {
@@ -66,7 +67,13 @@ class RegistrationTextField extends StatelessWidget {
         hintText: hint,
         error: !inlineLabel && error != null ? FieldError(error) : null,
         floatingLabelBehavior: FloatingLabelBehavior.always,
-        prefixIcon: icon == null ? null : Icon(icon, color: action, size: 22),
+        prefixIcon: icon == null
+            ? null
+            : Icon(
+                kIsWeb ? _desktopIcon(icon!) : icon,
+                color: action,
+                size: 22,
+              ),
         suffixIcon: suffix,
         suffixIconConstraints: inlineLabel
             ? const BoxConstraints(minWidth: 24, minHeight: 24)
@@ -124,7 +131,11 @@ class RegistrationSelect extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Text('Selecciona', style: TextStyle(color: muted)),
         ),
-        icon: const Icon(Icons.keyboard_arrow_down_rounded, color: action),
+        icon: const Icon(
+          kIsWeb ? DesktopIcons.chevronDown : Icons.keyboard_arrow_down_rounded,
+          color: action,
+          size: kIsWeb ? 18 : null,
+        ),
         decoration: InputDecoration(
           labelText: inlineLabel ? null : label,
           error: !inlineLabel && error != null ? FieldError(error) : null,
@@ -304,3 +315,9 @@ class RegistrationHelp extends StatelessWidget {
     ),
   );
 }
+
+IconData _desktopIcon(IconData icon) => switch (icon) {
+  Icons.mail_outline_rounded => DesktopIcons.mail,
+  Icons.phone_outlined => DesktopIcons.phone,
+  _ => icon,
+};

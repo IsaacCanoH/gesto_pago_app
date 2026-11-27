@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme.dart';
+import 'desktop_icons.dart';
 
 export '../../../app/theme.dart';
+export 'desktop_backdrop.dart';
+export 'desktop_icons.dart';
 
 class DesktopHeading extends StatelessWidget {
   const DesktopHeading(this.title, {super.key, this.subtitle, this.size = 30});
@@ -19,7 +22,7 @@ class DesktopHeading extends StatelessWidget {
           title,
           style: TextStyle(
             fontSize: size,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w600,
             color: ink,
             height: 1.25,
           ),
@@ -29,7 +32,7 @@ class DesktopHeading extends StatelessWidget {
         const SizedBox(height: 10),
         Text(
           subtitle!,
-          style: const TextStyle(fontSize: 16, color: muted, height: 1.5),
+          style: const TextStyle(fontSize: 15, color: muted, height: 1.5),
         ),
       ],
     ],
@@ -48,7 +51,7 @@ class DesktopPanel extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(12),
       border: Border.all(color: line),
     ),
     clipBehavior: Clip.antiAlias,
@@ -147,7 +150,7 @@ class DesktopReceiptRow extends StatelessWidget {
           IconButton(
             tooltip: 'Copiar UPC',
             onPressed: copy,
-            icon: const Icon(Icons.copy_outlined, size: 18),
+            icon: const Icon(DesktopIcons.copy, size: 18),
           ),
       ],
     ),
@@ -164,17 +167,25 @@ class DesktopBrandMark extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          Icons.account_balance_wallet_outlined,
-          size: 34,
-          color: light ? Colors.white : action,
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: light ? Colors.white.withValues(alpha: .12) : action,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: const Icon(
+            DesktopIcons.accounts,
+            size: 24,
+            color: Colors.white,
+          ),
         ),
         const SizedBox(width: 12),
         Text(
           'Gesto Pago',
           style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w500,
+            fontSize: 23,
+            fontWeight: FontWeight.w600,
             color: light ? Colors.white : ink,
           ),
         ),

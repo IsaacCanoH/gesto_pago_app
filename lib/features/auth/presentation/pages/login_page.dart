@@ -1,12 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/ui/app_widgets.dart';
+import '../../../../core/ui/desktop/desktop_icons.dart';
+import '../../../registration/data/registration_repository.dart';
+import '../../../registration/presentation/pages/register_page.dart';
 import '../../data/auth_repository.dart';
 import '../../data/models/auth_session.dart';
 import '../view_models/login_view_model.dart';
 import '../widgets/auth_page_layout.dart';
-import '../../../registration/presentation/pages/register_page.dart';
-import '../../../registration/data/registration_repository.dart';
 import 'two_factor_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -112,7 +114,9 @@ class _LoginPageState extends State<LoginPage> {
                 ],
                 decoration: const InputDecoration(
                   labelText: 'Correo electrónico',
-                  prefixIcon: Icon(Icons.person_outline),
+                  prefixIcon: Icon(
+                    kIsWeb ? DesktopIcons.mail : Icons.person_outline,
+                  ),
                 ),
                 errorBuilder: (context, error) => FieldError(error),
                 validator: validateEmail,
@@ -129,7 +133,9 @@ class _LoginPageState extends State<LoginPage> {
                 onFieldSubmitted: (_) => submit(),
                 decoration: InputDecoration(
                   labelText: 'Contraseña',
-                  prefixIcon: const Icon(Icons.lock_outline),
+                  prefixIcon: const Icon(
+                    kIsWeb ? DesktopIcons.lock : Icons.lock_outline,
+                  ),
                   suffixIcon: IconButton(
                     tooltip: showPassword
                         ? 'Ocultar contraseña'
@@ -138,9 +144,13 @@ class _LoginPageState extends State<LoginPage> {
                         ? null
                         : () => setState(() => showPassword = !showPassword),
                     icon: Icon(
-                      showPassword
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
+                      kIsWeb
+                          ? (showPassword
+                                ? DesktopIcons.eyeOff
+                                : DesktopIcons.eye)
+                          : (showPassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined),
                     ),
                   ),
                 ),

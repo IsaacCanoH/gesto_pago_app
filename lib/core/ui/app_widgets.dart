@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import 'desktop/desktop_icons.dart';
 
 class PageBody extends StatelessWidget {
   const PageBody({super.key, required this.children});
@@ -88,7 +89,11 @@ class FieldError extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline, size: 18, color: danger),
+          const Icon(
+            kIsWeb ? DesktopIcons.warning : Icons.error_outline,
+            size: 18,
+            color: danger,
+          ),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
