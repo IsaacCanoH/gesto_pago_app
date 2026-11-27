@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../../../core/ui/desktop/desktop_widgets.dart';
+import 'desktop/transaction_detail_desktop_view.dart';
+
 import 'package:flutter/services.dart';
 
-import '../../../../app/theme.dart';
 import '../../../../core/ui/app_widgets.dart';
 import '../../../purchases/data/models/purchase_result.dart';
 import '../../../purchases/data/purchases_repository.dart';
@@ -40,6 +44,63 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     final transaction = widget.transaction;
     final typography = Theme.of(context).textTheme;
 
+    if (kIsWeb) {
+      return FutureBuilder<PurchaseResult>(
+        future: _detail,
+        builder: (context, snapshot) {
+          final result = snapshot.data;
+          final status = result?.status ?? transaction.status;
+          final date = status == PurchaseStatus.successful
+              ? result?.resolvedAt
+              : null;
+          return TransactionDetailDesktopView(
+            product: transaction.product,
+            amount: '${transaction.money} MXN',
+            status: _StatusBadge(status: status),
+            receipt: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DesktopReceiptRow('UPC', transaction.upc, copy: _copyUpc),
+                const Divider(),
+                DesktopReceiptRow(
+                  date == null ? 'Fecha de compra' : 'Fecha de confirmación',
+                  _formatDate(date ?? transaction.createdAt),
+                ),
+                const Divider(),
+                DesktopReceiptRow(
+                  'Cuenta de cargo',
+                  result?.accountLastFour == null
+                      ? 'No disponible'
+                      : '•••• ${result!.accountLastFour}',
+                ),
+                if (status == PurchaseStatus.successful &&
+                    result?.authorization != null) ...[
+                  const Divider(),
+                  DesktopReceiptRow('Autorización', result!.authorization!),
+                ],
+                if (snapshot.connectionState == ConnectionState.waiting)
+                  const LinearProgressIndicator(
+                    semanticsLabel: 'Cargando detalle',
+                  ),
+                if (snapshot.hasError) ...[
+                  const FieldError(
+                    'No pudimos actualizar el detalle del pago.',
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => _detail = _loadDetail()),
+                    child: const Text('Reintentar'),
+                  ),
+                ],
+              ],
+            ),
+            footer: FilledButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Volver al historial'),
+            ),
+          );
+        },
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
