@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/ui/app_widgets.dart';
+import '../../../../core/ui/app_backdrop.dart';
+import '../widgets/product_card.dart';
 import '../../data/catalog_repository.dart';
 import '../view_models/catalog_view_model.dart';
 import '../../data/models/product.dart';
@@ -58,7 +60,7 @@ class _CatalogPageState extends State<CatalogPage> {
 
   Future<void> _load() async {
     await model.load();
-    if (!mounted || !kIsWeb) return;
+    if (!mounted) return;
     ServiceImages.maybeOf(context)?.register({
       for (final product in model.products) ...{
         product.service.trim().toLowerCase(): product.serviceId,
@@ -214,57 +216,42 @@ class _CatalogPageState extends State<CatalogPage> {
               : null,
         );
       }
-      return SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: RefreshIndicator(
-              onRefresh: refresh,
-              child: ListView.builder(
-                controller: scroll,
-                physics: const AlwaysScrollableScrollPhysics(),
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-                itemCount: showStatus
-                    ? 2
-                    : pageProducts.length + (showPagination ? 2 : 1),
-                itemBuilder: (context, index) {
-                  if (index == 0) return buildHeader();
-                  if (showStatus) return buildStatus();
-                  if (index > pageProducts.length) {
-                    return buildPagination(currentPage, pageCount);
-                  }
-                  final product = pageProducts[index - 1];
-                  final radius = BorderRadius.vertical(
-                    top: index == 1 ? const Radius.circular(14) : Radius.zero,
-                    bottom: index == pageProducts.length
-                        ? const Radius.circular(14)
-                        : Radius.zero,
-                  );
-                  return Material(
-                    color: Colors.white,
-                    shape: RoundedRectangleBorder(
+      return AppBackdrop(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: RefreshIndicator(
+                onRefresh: refresh,
+                child: ListView.builder(
+                  controller: scroll,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+                  itemCount: showStatus
+                      ? 2
+                      : pageProducts.length + (showPagination ? 2 : 1),
+                  itemBuilder: (context, index) {
+                    if (index == 0) return buildHeader();
+                    if (showStatus) return buildStatus();
+                    if (index > pageProducts.length) {
+                      return buildPagination(currentPage, pageCount);
+                    }
+                    final product = pageProducts[index - 1];
+                    final radius = BorderRadius.vertical(
+                      top: index == 1 ? const Radius.circular(6) : Radius.zero,
+                      bottom: index == pageProducts.length
+                          ? const Radius.circular(6)
+                          : Radius.zero,
+                    );
+                    return ProductCard(
+                      product: product,
                       borderRadius: radius,
-                      side: const BorderSide(color: line),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      leading: ProductMark(fixed: product.fixed),
-                      title: Text(
-                        product.service,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        product.description == product.service
-                            ? 'Pago de servicio'
-                            : product.description,
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => widget.onProductSelected(product),
-                    ),
-                  );
-                },
+                      onPressed: () => widget.onProductSelected(product),
+                    );
+                  },
+                ),
               ),
             ),
           ),
