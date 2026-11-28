@@ -1,3 +1,5 @@
+import 'package:gesto_pago_app/core/ui/app_widgets.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -97,7 +99,7 @@ void main() {
 
     expect(find.text('Ingresa tu correo electrónico.'), findsOneWidget);
     expect(find.text('Ingresa tu contraseña.'), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsNWidgets(2));
+    expect(find.byType(FieldError), findsNWidgets(2));
     expect(repository.requests, 0);
   });
 

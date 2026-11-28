@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class DesktopIcon extends StatelessWidget {
@@ -17,7 +16,7 @@ class DesktopIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Icon(
-    kIsWeb ? _resolve(icon) : icon,
+    _resolve(icon),
     size: size,
     color: color,
     semanticLabel: semanticLabel,

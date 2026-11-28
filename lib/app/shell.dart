@@ -1,3 +1,5 @@
+import '../core/ui/desktop/desktop_icons.dart';
+
 import 'package:flutter/foundation.dart';
 
 import 'desktop/desktop_shell.dart';
@@ -140,7 +142,7 @@ class _AppShellState extends State<AppShell> {
                             semanticsLabel: 'Cerrando sesión',
                           ),
                         )
-                      : const Icon(Icons.logout),
+                      : const DesktopIcon(Icons.logout),
                   onPressed: widget.closingSession ? null : widget.onLogout,
                 ),
               ],
@@ -223,24 +225,27 @@ class _AppShellState extends State<AppShell> {
                 height: 64,
                 destinations: const [
                   NavigationDestination(
-                    icon: Icon(Icons.storefront_outlined, color: muted),
-                    selectedIcon: Icon(
+                    icon: DesktopIcon(Icons.storefront_outlined, color: muted),
+                    selectedIcon: DesktopIcon(
                       Icons.storefront_outlined,
                       color: action,
                     ),
                     label: 'Catálogo',
                   ),
                   NavigationDestination(
-                    icon: Icon(Icons.schedule_outlined, color: muted),
-                    selectedIcon: Icon(Icons.schedule_outlined, color: action),
+                    icon: DesktopIcon(Icons.schedule_outlined, color: muted),
+                    selectedIcon: DesktopIcon(
+                      Icons.schedule_outlined,
+                      color: action,
+                    ),
                     label: 'Historial',
                   ),
                   NavigationDestination(
-                    icon: Icon(
+                    icon: DesktopIcon(
                       Icons.account_balance_wallet_outlined,
                       color: muted,
                     ),
-                    selectedIcon: Icon(
+                    selectedIcon: DesktopIcon(
                       Icons.account_balance_wallet_outlined,
                       color: action,
                     ),

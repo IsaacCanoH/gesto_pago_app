@@ -187,7 +187,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
                           ),
                           IconButton(
                             tooltip: 'Copiar UPC',
-                            icon: const Icon(
+                            icon: const DesktopIcon(
                               Icons.copy_outlined,
                               color: action,
                               size: 21,
@@ -320,7 +320,7 @@ class _StatusBadge extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18, color: foreground),
+              DesktopIcon(icon, size: 18, color: foreground),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(

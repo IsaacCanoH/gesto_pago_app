@@ -1,3 +1,5 @@
+import '../../../../core/ui/desktop/desktop_icons.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme.dart';
@@ -47,7 +49,7 @@ class ProductCard extends StatelessWidget {
           style: const TextStyle(color: muted, fontSize: 13, height: 1.5),
         ),
       ),
-      trailing: const Icon(Icons.chevron_right, size: 20, color: muted),
+      trailing: const DesktopIcon(Icons.chevron_right, size: 20, color: muted),
       onTap: onPressed,
     ),
   );

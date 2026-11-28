@@ -1,3 +1,5 @@
+import 'package:gesto_pago_app/core/ui/app_widgets.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -65,7 +67,7 @@ void main() {
     await nextStep(tester);
     expect(find.text('Paso 1 de 7'), findsOneWidget);
     expect(find.text('Usa solo letras y espacios.'), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsWidgets);
+    expect(find.byType(FieldError), findsWidgets);
     expect(field.form.focusNode(RegistrationField.name).hasFocus, isTrue);
     expect(repository.requests, isEmpty);
     await tester.enterText(find.byType(TextField).first, 'Ángela');

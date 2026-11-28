@@ -1,3 +1,5 @@
+import '../../../../core/ui/desktop/desktop_icons.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 
@@ -51,7 +53,7 @@ class _HistoryPageState extends State<HistoryPage> {
     children: [
       IconButton(
         tooltip: 'Página anterior',
-        icon: const Icon(Icons.chevron_left),
+        icon: const DesktopIcon(Icons.chevron_left),
         onPressed: model.canChangePage && model.page > 0
             ? () => model.load(model.page - 1)
             : null,
@@ -59,7 +61,7 @@ class _HistoryPageState extends State<HistoryPage> {
       Flexible(child: Text('Página ${model.page + 1} de ${model.totalPages}')),
       IconButton(
         tooltip: 'Página siguiente',
-        icon: const Icon(Icons.chevron_right),
+        icon: const DesktopIcon(Icons.chevron_right),
         onPressed: model.canChangePage && model.page + 1 < model.totalPages
             ? () => model.load(model.page + 1)
             : null,
@@ -217,7 +219,7 @@ class _HistoryEntry extends StatelessWidget {
               StatusBadge(label: transaction.statusLabel, color: color),
             ],
           ),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const DesktopIcon(Icons.chevron_right),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => TransactionDetailPage(
@@ -240,7 +242,7 @@ class _HistoryEntry extends StatelessWidget {
                           dimension: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.refresh),
+                      : const DesktopIcon(Icons.refresh),
                   label: Text(consulting ? 'Consultando…' : 'Consultar estado'),
                 ),
                 if (error case final message?) FieldError(message),

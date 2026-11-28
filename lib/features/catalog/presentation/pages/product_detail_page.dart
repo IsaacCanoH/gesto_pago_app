@@ -1,3 +1,5 @@
+import '../../../../core/ui/desktop/desktop_icons.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 
@@ -100,7 +102,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline, size: 20, color: action),
+                  const DesktopIcon(
+                    Icons.info_outline,
+                    size: 20,
+                    color: action,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(legend, style: const TextStyle(color: muted)),
