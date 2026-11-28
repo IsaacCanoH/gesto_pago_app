@@ -71,6 +71,7 @@ class _AppShellState extends State<AppShell> {
       ),
       _ => CatalogPage(
         repository: widget.catalogRepository,
+        customerName: widget.customerName,
         token: widget.token,
         onSessionExpired: widget.onExit,
         onProductSelected: (product) => Navigator.of(context).push(
@@ -107,26 +108,8 @@ class _AppShellState extends State<AppShell> {
           child: Scaffold(
             appBar: AppBar(
               automaticallyImplyLeading: false,
-              toolbarHeight: widget.customerName == null ? 64 : 82,
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const BrandMark(),
-                  if (widget.customerName case final name?) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: muted,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+              toolbarHeight: 64,
+              title: const BrandMark(),
               bottom: const PreferredSize(
                 preferredSize: Size.fromHeight(1),
                 child: Divider(),
@@ -167,6 +150,7 @@ class _AppShellState extends State<AppShell> {
                       children: [
                         CatalogPage(
                           repository: widget.catalogRepository,
+                          customerName: widget.customerName,
                           token: widget.token,
                           onSessionExpired: widget.onExit,
                           onProductSelected: (product) =>

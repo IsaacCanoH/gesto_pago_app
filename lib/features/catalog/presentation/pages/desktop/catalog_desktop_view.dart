@@ -4,6 +4,7 @@ import '../../../../../core/ui/desktop/desktop_table.dart';
 import '../../../../../core/ui/desktop/desktop_widgets.dart';
 import '../../../../../core/ui/service_image.dart';
 import '../../../data/models/product.dart';
+import '../../widgets/catalog_welcome.dart';
 
 class CatalogDesktopView extends StatelessWidget {
   const CatalogDesktopView({
@@ -18,10 +19,12 @@ class CatalogDesktopView extends StatelessWidget {
     required this.page,
     required this.pageCount,
     this.status,
+    this.customerName,
     this.previous,
     this.next,
   });
   final List<Product> products;
+  final String? customerName;
   final TextEditingController search;
   final int filter;
   final VoidCallback onSearch;
@@ -38,6 +41,8 @@ class CatalogDesktopView extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      CatalogWelcome(customerName: customerName),
+      const SizedBox(height: 12),
       Row(
         children: [
           const Expanded(

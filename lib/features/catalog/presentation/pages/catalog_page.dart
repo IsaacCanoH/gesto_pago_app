@@ -9,6 +9,7 @@ import '../../../../app/theme.dart';
 import '../../../../core/ui/app_widgets.dart';
 import '../../../../core/ui/app_backdrop.dart';
 import '../widgets/product_card.dart';
+import '../widgets/catalog_welcome.dart';
 import '../../data/catalog_repository.dart';
 import '../view_models/catalog_view_model.dart';
 import '../../data/models/product.dart';
@@ -20,9 +21,11 @@ class CatalogPage extends StatefulWidget {
     required this.token,
     required this.onSessionExpired,
     required this.onProductSelected,
+    this.customerName,
   });
 
   final CatalogRepository repository;
+  final String? customerName;
   final String token;
   final VoidCallback onSessionExpired;
   final ValueChanged<Product> onProductSelected;
@@ -106,6 +109,8 @@ class _CatalogPageState extends State<CatalogPage> {
   Widget buildHeader() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      CatalogWelcome(customerName: widget.customerName),
+      const SizedBox(height: 12),
       const PageHeading('Catálogo', subtitle: 'Recargas y pagos de servicios'),
       const SizedBox(height: 24),
       TextField(
@@ -197,6 +202,7 @@ class _CatalogPageState extends State<CatalogPage> {
 
       if (kIsWeb) {
         return CatalogDesktopView(
+          customerName: widget.customerName,
           products: pageProducts,
           search: search,
           filter: filter,
