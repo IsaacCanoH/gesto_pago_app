@@ -28,6 +28,7 @@ class AppShell extends StatefulWidget {
     this.closingSession = false,
     this.logoutError,
     this.desktopTab,
+    this.customerName,
   });
 
   final CatalogRepository catalogRepository;
@@ -40,6 +41,7 @@ class AppShell extends StatefulWidget {
   final bool closingSession;
   final String? logoutError;
   final ValueNotifier<int>? desktopTab;
+  final String? customerName;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -103,7 +105,26 @@ class _AppShellState extends State<AppShell> {
           child: Scaffold(
             appBar: AppBar(
               automaticallyImplyLeading: false,
-              title: const BrandMark(),
+              toolbarHeight: widget.customerName == null ? 64 : 82,
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const BrandMark(),
+                  if (widget.customerName case final name?) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
               bottom: const PreferredSize(
                 preferredSize: Size.fromHeight(1),
                 child: Divider(),
@@ -190,31 +211,28 @@ class _AppShellState extends State<AppShell> {
             ),
             bottomNavigationBar: DecoratedBox(
               decoration: const BoxDecoration(
-                color: canvas,
+                color: Colors.white,
                 border: Border(top: BorderSide(color: line)),
               ),
               child: NavigationBar(
                 selectedIndex: _tab,
                 onDestinationSelected: _selectTab,
-                backgroundColor: canvas,
+                backgroundColor: Colors.white,
                 surfaceTintColor: Colors.transparent,
-                indicatorColor: action,
+                indicatorColor: const Color(0xFFEDE4F7),
                 height: 64,
                 destinations: const [
                   NavigationDestination(
                     icon: Icon(Icons.storefront_outlined, color: muted),
                     selectedIcon: Icon(
                       Icons.storefront_outlined,
-                      color: Colors.white,
+                      color: action,
                     ),
                     label: 'Catálogo',
                   ),
                   NavigationDestination(
                     icon: Icon(Icons.schedule_outlined, color: muted),
-                    selectedIcon: Icon(
-                      Icons.schedule_outlined,
-                      color: Colors.white,
-                    ),
+                    selectedIcon: Icon(Icons.schedule_outlined, color: action),
                     label: 'Historial',
                   ),
                   NavigationDestination(
@@ -224,7 +242,7 @@ class _AppShellState extends State<AppShell> {
                     ),
                     selectedIcon: Icon(
                       Icons.account_balance_wallet_outlined,
-                      color: Colors.white,
+                      color: action,
                     ),
                     label: 'Mis cuentas',
                   ),

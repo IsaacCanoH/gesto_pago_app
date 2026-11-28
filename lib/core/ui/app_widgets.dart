@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'desktop/desktop_icons.dart';
+import 'app_backdrop.dart';
 
 import '../../app/theme.dart';
 
@@ -10,16 +11,18 @@ class PageBody extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: SingleChildScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+  Widget build(BuildContext context) => AppBackdrop(
+    child: SafeArea(
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
           ),
         ),
       ),
@@ -39,7 +42,7 @@ class PageHeading extends StatelessWidget {
       Text(
         title,
         style: Theme.of(context).textTheme.headlineMedium
-            ?.copyWith(fontWeight: FontWeight.w800),
+            ?.copyWith(fontWeight: FontWeight.w500),
       ),
       if (subtitle != null) ...[
         const SizedBox(height: 6),
@@ -59,8 +62,8 @@ class BrandMark extends StatelessWidget {
         width: 42,
         height: 42,
         decoration: BoxDecoration(
-          color: brand,
-          borderRadius: BorderRadius.circular(13),
+          color: action,
+          borderRadius: BorderRadius.circular(8),
         ),
         child: const DesktopIcon(
           Icons.account_balance_wallet_outlined,
@@ -71,7 +74,7 @@ class BrandMark extends StatelessWidget {
       const Flexible(
         child: Text(
           'Gesto Pago',
-          style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800),
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
         ),
       ),
     ],
@@ -95,11 +98,7 @@ class FieldError extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: TextStyle(
-                color: danger,
-                fontSize: kIsWeb ? 13 : null,
-                height: kIsWeb ? 1.45 : null,
-              ),
+              style: TextStyle(color: danger, fontSize: 13, height: 1.45),
             ),
           ),
         ],
@@ -116,7 +115,7 @@ class Surface extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     color: Colors.white,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(kIsWeb ? 4 : 14),
+      borderRadius: BorderRadius.circular(kIsWeb ? 4 : 6),
       side: const BorderSide(color: line),
     ),
     clipBehavior: Clip.antiAlias,

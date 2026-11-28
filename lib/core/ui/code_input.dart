@@ -45,7 +45,7 @@ class CodeInput extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(kIsWeb ? 4 : 12),
+                        borderRadius: BorderRadius.circular(kIsWeb ? 4 : 6),
                         border: Border.all(
                           color: hasError
                               ? danger

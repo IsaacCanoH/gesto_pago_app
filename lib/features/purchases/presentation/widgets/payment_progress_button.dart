@@ -24,7 +24,7 @@ class PaymentProgressButton extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(kIsWeb ? 4 : 14),
+        borderRadius: BorderRadius.circular(kIsWeb ? 4 : 6),
         child: SizedBox(
           height: 52,
           child: Stack(
