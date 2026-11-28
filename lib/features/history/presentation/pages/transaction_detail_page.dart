@@ -7,6 +7,7 @@ import 'desktop/transaction_detail_desktop_view.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/ui/app_widgets.dart';
+import '../../../../core/ui/service_image.dart';
 import '../../../purchases/data/models/purchase_result.dart';
 import '../../../purchases/data/purchases_repository.dart';
 import '../../data/models/transaction.dart';
@@ -131,24 +132,29 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
                     child: Text(
                       'Detalle de compra',
                       style: typography.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ServiceImage(name: transaction.product, size: 56),
+              ),
+              const SizedBox(height: 16),
               Text(
                 transaction.product,
                 style: typography.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 '${transaction.money} MXN',
                 style: typography.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w500,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -307,7 +313,7 @@ class _StatusBadge extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(kIsWeb ? 12 : 4),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -321,7 +327,7 @@ class _StatusBadge extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: foreground,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: kIsWeb ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
               ),
