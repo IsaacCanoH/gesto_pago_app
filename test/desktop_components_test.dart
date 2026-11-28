@@ -166,15 +166,19 @@ void main() {
     await pointer.addPointer(location: Offset.zero);
     await pointer.moveTo(tester.getCenter(find.text('Ver detalle')));
     await tester.pumpAndSettle();
-    expect(renderedStyle().fontWeight, FontWeight.w700);
+    expect(renderedStyle().fontWeight, normal.fontWeight);
     expect(renderedStyle().color, isNot(normal.color));
-    expect(renderedStyle().shadows, isNotEmpty);
+    expect(renderedStyle().shadows, anyOf(isNull, isEmpty));
+    expect(
+      renderedStyle().color!.computeLuminance(),
+      greaterThan(normal.color!.computeLuminance()),
+    );
     await pointer.removePointer();
     await tester.pumpAndSettle();
     expect(renderedStyle().fontWeight, normal.fontWeight);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
-    expect(renderedStyle().fontWeight, FontWeight.w700);
+    expect(renderedStyle().fontWeight, normal.fontWeight);
     expect(tester.takeException(), isNull);
   });
 }

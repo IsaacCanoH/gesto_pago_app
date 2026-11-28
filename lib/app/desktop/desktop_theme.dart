@@ -65,31 +65,21 @@ ThemeData desktopTheme() {
               if (states.contains(WidgetState.disabled)) {
                 return muted.withValues(alpha: .6);
               }
-              if (states.contains(WidgetState.pressed)) return ink;
+              if (states.contains(WidgetState.pressed)) {
+                return const Color(0xFF805DB3);
+              }
               return states.contains(WidgetState.hovered) ||
                       states.contains(WidgetState.focused)
-                  ? const Color(0xFF793EAF)
+                  ? const Color(0xFF7955AC)
                   : action;
             }),
-            textStyle: WidgetStateProperty.resolveWith((states) {
-              final highlighted =
-                  states.contains(WidgetState.hovered) ||
-                  states.contains(WidgetState.focused) ||
-                  states.contains(WidgetState.pressed);
-              return TextStyle(
+            textStyle: const WidgetStatePropertyAll(
+              TextStyle(
                 fontFamily: 'Arial',
                 fontSize: 15,
-                fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
-                shadows: highlighted
-                    ? [
-                        Shadow(
-                          color: brand.withValues(alpha: .35),
-                          blurRadius: 2,
-                        ),
-                      ]
-                    : const [],
-              );
-            }),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
             animationDuration: const Duration(milliseconds: 120),
           ),
     ),

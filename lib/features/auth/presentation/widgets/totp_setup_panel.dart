@@ -47,7 +47,16 @@ class TotpSetupPanel extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 20),
-      const Divider(),
+      const Row(
+        children: [
+          Expanded(child: Divider()),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Text('O', style: TextStyle(color: muted, fontSize: 14)),
+          ),
+          Expanded(child: Divider()),
+        ],
+      ),
       const SizedBox(height: 20),
       const Text(
         'Introducir clave de configuración',
