@@ -31,7 +31,7 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
   late final model = TwoFactorViewModel(widget.repository, widget.challenge);
 
   Future<void> _verify() async {
-    if (!model.canVerify) return;
+    if (!mounted || !model.canVerify) return;
     FocusScope.of(context).unfocus();
     final session = await model.verify(code.text);
     if (session != null &&
@@ -39,6 +39,11 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
         ModalRoute.of(context)?.isCurrent == true) {
       Navigator.of(context).pop<AuthSession>(session);
     }
+  }
+
+  void _onCodeChanged(String value) {
+    model.clearError();
+    if (value.length == 6) _verify();
   }
 
   Future<void> _resend() async {
@@ -101,7 +106,7 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
                 label: _codeLabel,
                 enabled: model.canVerify,
                 autofillHints: const [AutofillHints.oneTimeCode],
-                onChanged: (_) => model.clearError(),
+                onChanged: _onCodeChanged,
                 onSubmitted: (_) => _verify(),
               ),
               if (error != null) FieldError(error),

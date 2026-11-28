@@ -21,6 +21,7 @@ class TwoFactorViewModel extends ChangeNotifier {
   bool verifying = false;
   bool resending = false;
   bool _invalidated = false;
+  bool _verified = false;
   String? error;
   String? notice;
 
@@ -39,7 +40,7 @@ class TwoFactorViewModel extends ChangeNotifier {
 
   bool get needsNewLogin => expired || _invalidated;
 
-  bool get canVerify => !busy && !needsNewLogin;
+  bool get canVerify => !busy && !needsNewLogin && !_verified;
   bool get canResend => !isTotp && canVerify && resendWaitSeconds == 0;
 
   void clearError() {
@@ -61,7 +62,9 @@ class TwoFactorViewModel extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      return await repository.verify(_challenge.id, code);
+      final session = await repository.verify(_challenge.id, code);
+      _verified = true;
+      return session;
     } on ApiException catch (failure) {
       _invalidated = failure.statusCode == 429;
       error = switch (failure.statusCode) {

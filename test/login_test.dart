@@ -132,9 +132,9 @@ void main() {
       expect(find.text('Ingresa los seis dígitos del código.'), findsOneWidget);
       expect(repository.verifications, isEmpty);
 
+      await tester.enterText(find.byType(TextField), '01234');
+      expect(repository.verifications, isEmpty);
       await tester.enterText(find.byType(TextField), '012345');
-      await tester.ensureVisible(verify);
-      await tester.tap(verify);
       await tester.pump();
       expect(find.text('Verificando…'), findsOneWidget);
       await tester.tap(find.text('Verificando…'));
@@ -217,7 +217,7 @@ void main() {
         greaterThan(tester.getBottomLeft(appBarFinder).dy),
       );
 
-      await tester.enterText(find.byType(TextField), '012345');
+      await tester.enterText(find.byType(TextField), '01234');
       final resend = find.text('Reenviar código');
       await tester.ensureVisible(resend);
       await tester.tap(resend);
@@ -238,9 +238,6 @@ void main() {
       expect(find.textContaining('Reenviar código en'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '098765');
-      final verify = find.text('Verificar código');
-      await tester.ensureVisible(verify);
-      await tester.tap(verify);
       await tester.pump();
       repository.verification.completeError(
         const ApiException(

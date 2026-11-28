@@ -212,7 +212,7 @@ Future<void> login(WidgetTester tester) async {
   await tester.enterText(find.byType(TextFormField).at(1), 'ClaveSegura1!');
   await click(tester, find.text('Iniciar sesión'));
   await tester.enterText(find.byType(TextField).last, '123456');
-  await click(tester, find.text('Verificar código'));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -234,14 +234,14 @@ void main() {
       expect(find.text('Introducir clave de configuración'), findsOneWidget);
       expect(find.textContaining('Reenviar código'), findsNothing);
       await tester.enterText(find.byType(TextField).last, '000000');
-      await click(tester, find.text('Vincular y continuar'));
+      await tester.pumpAndSettle();
       expect(
         find.textContaining('código actual de Google Authenticator'),
         findsOneWidget,
       );
       expect(find.text('Recargas y pagos de servicios'), findsNothing);
       await tester.enterText(find.byType(TextField).last, '123456');
-      await click(tester, find.text('Vincular y continuar'));
+      await tester.pumpAndSettle();
       expect(find.text('Recargas y pagos de servicios'), findsOneWidget);
       await click(tester, find.text('Cerrar sesión'));
       await login(tester);

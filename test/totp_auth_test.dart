@@ -29,7 +29,7 @@ class TotpClient extends ApiClient {
   TotpClient({this.enroll = true}) : super(null);
   final bool enroll;
   final requests = <(String, Map<String, Object>)>[];
-  final response = Completer<Map<String, dynamic>>();
+  var response = Completer<Map<String, dynamic>>();
 
   @override
   Future<Map<String, dynamic>> post(
@@ -172,6 +172,29 @@ void main() {
     },
   );
 
+  test('un reto ya verificado no vuelve a enviar solicitudes aunque llegue otra activación', () async {
+    final client = TotpClient(enroll: false);
+    final model = TwoFactorViewModel(
+      AuthRepository(client),
+      AuthChallenge.fromJson(challengeJson(enroll: false)),
+    );
+    addTearDown(model.dispose);
+    client.response.complete({
+      'codigo': 0,
+      'datos': {
+        'token': 'sesion-verificada',
+        'expiraEn': DateTime.now()
+            .add(const Duration(hours: 1))
+            .toIso8601String(),
+      },
+    });
+    expect((await model.verify('012345'))?.token, 'sesion-verificada');
+    expect(await model.verify('012345'), isNull);
+    expect(await model.verify('654321'), isNull);
+    expect(model.canVerify, isFalse);
+    expect(client.requests, hasLength(1));
+  });
+
   test('restringe Gmail solo en el registro con un mensaje claro', () {
     final validator = RegistrationValidator();
     String? email(String value) => validator.validate(RegistrationField.email, {
@@ -221,6 +244,7 @@ void main() {
       expect(find.text('Configura tu autenticador'), findsOneWidget);
       expect(find.byType(QrImageView), findsOneWidget);
       expect(find.text(setupKey), findsOneWidget);
+      expect(find.text('O'), findsOneWidget);
       expect(find.textContaining('Reenviar código'), findsNothing);
       await tester.ensureVisible(find.text('Copiar clave'));
       await tester.tap(find.text('Copiar clave'));
@@ -234,8 +258,6 @@ void main() {
       expect(find.text('Ingresa los seis dígitos del código.'), findsOneWidget);
       expect(client.requests, hasLength(1));
       await tester.enterText(find.byType(TextField).last, '012345');
-      await tester.ensureVisible(button);
-      await tester.tap(button);
       await tester.pump();
       expect(find.text('Verificando…'), findsOneWidget);
       await tester.tap(find.text('Verificando…'));
@@ -249,6 +271,64 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Recargas y pagos de servicios'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'verifica al completar seis dígitos y permite reintentar con el botón sin duplicar envíos',
+    (tester) async {
+      final client = TotpClient(enroll: false);
+      await tester.pumpWidget(
+        GestoPagoApp(
+          authRepository: AuthRepository(client, useAuthenticator: true),
+        ),
+      );
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'cliente@gmail.com',
+      );
+      await tester.enterText(find.byType(TextFormField).at(1), 'ClaveSegura1!');
+      await tester.tap(find.text('Iniciar sesión'));
+      await tester.pumpAndSettle();
+      final input = find.byType(TextField).last;
+      final manualSubmit = tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Verificar código'),
+          )
+          .onPressed!;
+      final keyboardSubmit = tester.widget<TextField>(input).onSubmitted!;
+      await tester.enterText(input, '01234');
+      expect(client.requests, hasLength(1));
+      await tester.enterText(input, '012345');
+      manualSubmit();
+      keyboardSubmit('012345');
+      await tester.pump();
+      expect(client.requests, hasLength(2));
+      expect(client.requests.last.$2['codigo'], '012345');
+      await tester.tap(find.text('Verificando…'));
+      expect(client.requests, hasLength(2));
+      client.response.completeError(const ApiException('Sin conexión'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sin conexión'), findsOneWidget);
+      expect(client.requests, hasLength(2));
+      expect(tester.widget<TextField>(input).controller!.text, '012345');
+      client.response = Completer<Map<String, dynamic>>();
+      await tester.tap(find.text('Verificar código'));
+      await tester.pump();
+      expect(client.requests, hasLength(3));
+      expect(client.requests.last.$2['codigo'], '012345');
+      await tester.tap(find.text('Verificando…'));
+      expect(client.requests, hasLength(3));
+      client.response.completeError(
+        const ApiException('Código inválido', statusCode: 401),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('código actual de Google Authenticator'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },
