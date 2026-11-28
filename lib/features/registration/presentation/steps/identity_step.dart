@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../controllers/registration_form_controller.dart';
 import '../widgets/registration_fields.dart';
+import '../widgets/registration_catalog_select.dart';
+import '../controllers/registration_catalogs_controller.dart';
 
 class IdentityStep extends StatelessWidget {
-  const IdentityStep({super.key, required this.form});
+  const IdentityStep({super.key, required this.form, required this.catalogs});
 
   final RegistrationFormController form;
+  final RegistrationCatalogsController catalogs;
 
   @override
   Widget build(BuildContext context) => RegistrationFieldList(
@@ -29,11 +32,11 @@ class IdentityStep extends StatelessWidget {
         hint: '13 caracteres',
         capitalization: TextCapitalization.characters,
       ),
-      RegistrationTextField(
+      RegistrationCatalogSelect(
         form: form,
+        catalogs: catalogs,
         field: RegistrationField.nationality,
         label: 'Nacionalidad',
-        capitalization: TextCapitalization.words,
       ),
       RegistrationSelect(
         form: form,

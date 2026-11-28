@@ -33,6 +33,37 @@ enum RegistrationField {
   final String? apiName;
   final String label;
 
+  int get maxLength => switch (this) {
+    name || middleName || paternalSurname || maternalSurname => 50,
+    birthDate || mobilePhone || alternatePhone => 10,
+    curp => 18,
+    rfc => 13,
+    sex || maritalStatus || exteriorNumber || interiorNumber => 20,
+    nationality || country => 60,
+    postalCode => 5,
+    company || street => 150,
+    monthlyIncome => 16,
+    password || passwordConfirmation => 8,
+    pin || pinConfirmation => 6,
+    _ => 100,
+  };
+
+  bool get digitsOnly => switch (this) {
+    mobilePhone ||
+    alternatePhone ||
+    postalCode ||
+    pin ||
+    pinConfirmation => true,
+    _ => false,
+  };
+
+  bool get uppercase => this == curp || this == rfc;
+
+  bool get catalog => switch (this) {
+    country || state || municipality || nationality || occupation => true,
+    _ => false,
+  };
+
   bool get optional =>
       this == middleName || this == alternatePhone || this == interiorNumber;
 

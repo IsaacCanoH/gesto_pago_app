@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/ui/app_widgets.dart';
 import '../../../../core/ui/service_image.dart';
 import '../../../purchases/data/models/purchase_result.dart';
+import '../../../purchases/presentation/widgets/payment_issue.dart';
 import '../../../purchases/data/purchases_repository.dart';
 import '../../data/models/transaction.dart';
 
@@ -79,6 +80,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
                   const Divider(),
                   DesktopReceiptRow('Autorización', result!.authorization!),
                 ],
+                if (result != null) PaymentIssue(result: result),
                 if (snapshot.connectionState == ConnectionState.waiting)
                   const LinearProgressIndicator(
                     semanticsLabel: 'Cargando detalle',
@@ -219,6 +221,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
                   ),
                 ),
               ),
+              if (result != null) PaymentIssue(result: result),
               if (snapshot.connectionState == ConnectionState.waiting)
                 const Padding(
                   padding: EdgeInsets.only(top: 12),

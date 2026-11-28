@@ -33,6 +33,8 @@ class ApiClient {
     Duration timeout = const Duration(seconds: 15),
   }) => _request('POST', path, body: body, token: token, timeout: timeout);
 
+  Future<Map<String, dynamic>> getPublic(String path) => _request('GET', path);
+
   Future<Map<String, dynamic>> get(String path, {required String token}) =>
       _request('GET', path, token: token);
 

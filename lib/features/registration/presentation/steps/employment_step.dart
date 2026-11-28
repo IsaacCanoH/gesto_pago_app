@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../controllers/registration_form_controller.dart';
 import '../widgets/registration_fields.dart';
+import '../widgets/registration_catalog_select.dart';
+import '../controllers/registration_catalogs_controller.dart';
 
 class EmploymentStep extends StatelessWidget {
-  const EmploymentStep({super.key, required this.form});
+  const EmploymentStep({super.key, required this.form, required this.catalogs});
 
   final RegistrationFormController form;
+  final RegistrationCatalogsController catalogs;
 
   @override
   Widget build(BuildContext context) => RegistrationFieldList(
@@ -15,13 +18,11 @@ class EmploymentStep extends StatelessWidget {
       [2],
     ],
     children: [
-      RegistrationTextField(
+      RegistrationCatalogSelect(
         form: form,
+        catalogs: catalogs,
         field: RegistrationField.occupation,
         label: 'Ocupación',
-        hint: 'Tu ocupación',
-        capitalization: TextCapitalization.words,
-        autofillHints: const [AutofillHints.jobTitle],
       ),
       RegistrationTextField(
         form: form,

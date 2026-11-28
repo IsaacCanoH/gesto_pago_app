@@ -15,6 +15,7 @@ import '../../data/models/purchase_draft.dart';
 import '../../data/models/purchase_result.dart';
 import '../../data/purchases_repository.dart';
 import '../view_models/purchase_result_view_model.dart';
+import '../widgets/payment_issue.dart';
 
 class PurchaseResultPage extends StatefulWidget {
   const PurchaseResultPage({
@@ -74,6 +75,11 @@ class _PurchaseResultPageState extends State<PurchaseResultPage> {
             const Divider(),
             ReceiptRow('Autorización', authorization),
           ],
+          if (result != null && result.hasIssue)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: PaymentIssue(result: result),
+            ),
         ],
       ),
     );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 
@@ -5,6 +7,8 @@ import '../widgets/desktop/registration_desktop_layout.dart';
 
 import '../../../../core/ui/app_widgets.dart';
 import '../../data/registration_repository.dart';
+import '../../data/registration_catalog_repository.dart';
+import '../controllers/registration_catalogs_controller.dart';
 import '../controllers/registration_form_controller.dart';
 import '../models/registration_step.dart';
 import '../steps/address_step.dart';
@@ -31,7 +35,18 @@ class _RegisterPageState extends State<RegisterPage> {
   final _form = RegistrationFormController();
   final _scroll = ScrollController();
   late final _model = RegistrationViewModel(widget.repository);
-  late final _changes = Listenable.merge([_form, _model]);
+  late final _catalogs = RegistrationCatalogsController(
+    RegistrationCatalogRepository(widget.repository.client),
+    onSelected: _form.selectCatalog,
+  );
+  late final _changes = Listenable.merge([_form, _model, _catalogs]);
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_catalogs.initialize());
+  }
+
   RegistrationStep _step = RegistrationStep.personal;
   bool _editing = false;
 
@@ -133,6 +148,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   void dispose() {
+    _catalogs.dispose();
     _form.dispose();
     _model.dispose();
     _scroll.dispose();
@@ -168,10 +184,13 @@ class _RegisterPageState extends State<RegisterPage> {
   );
   Widget _stepFields() => switch (_step) {
     RegistrationStep.personal => PersonalDataStep(form: _form),
-    RegistrationStep.identity => IdentityStep(form: _form),
+    RegistrationStep.identity => IdentityStep(form: _form, catalogs: _catalogs),
     RegistrationStep.contact => ContactStep(form: _form),
-    RegistrationStep.address => AddressStep(form: _form),
-    RegistrationStep.employment => EmploymentStep(form: _form),
+    RegistrationStep.address => AddressStep(form: _form, catalogs: _catalogs),
+    RegistrationStep.employment => EmploymentStep(
+      form: _form,
+      catalogs: _catalogs,
+    ),
     RegistrationStep.security => SecurityStep(form: _form),
     RegistrationStep.review => ReviewStep(form: _form, onEdit: _edit),
   };

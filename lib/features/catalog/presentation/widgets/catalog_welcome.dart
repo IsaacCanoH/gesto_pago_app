@@ -12,7 +12,7 @@ class CatalogWelcome extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Text(
-        name == null || name.isEmpty ? 'Bienvenido' : 'Bienvenido, $name',
+        name == null || name.isEmpty ? 'Bienvenid@' : 'Bienvenid@, $name',
         style: const TextStyle(
           color: ink,
           fontSize: 16,

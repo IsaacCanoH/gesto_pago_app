@@ -7,6 +7,7 @@ import '../../../../core/ui/app_widgets.dart';
 import '../../../../core/ui/code_input.dart';
 import '../controllers/registration_form_controller.dart';
 import '../widgets/registration_fields.dart';
+import '../widgets/registration_password_strength.dart';
 
 class SecurityStep extends StatelessWidget {
   const SecurityStep({super.key, required this.form});
@@ -28,8 +29,8 @@ class SecurityStep extends StatelessWidget {
             field: RegistrationField.password,
             label: 'Contraseña',
           ),
-          const RegistrationHelp(
-            'Al menos 8 caracteres, con mayúscula, minúscula, número y símbolo.',
+          RegistrationPasswordStrength(
+            controller: form[RegistrationField.password],
           ),
         ],
       ),
@@ -107,25 +108,29 @@ class _PinField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final error = form.error(field);
-    return Column(
-      key: form.key(field),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 12),
-        CodeInput(
-          controller: form[field],
-          focusNode: form.focusNode(field),
-          label: label,
-          secret: true,
-          hasError: error != null,
-        ),
-        if (error != null) FieldError(error),
-        if (help case final message?) RegistrationHelp(message),
-      ],
+    return RegistrationFieldWidth(
+      field: field,
+      child: Column(
+        key: form.key(field),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 12),
+          CodeInput(
+            controller: form[field],
+            focusNode: form.focusNode(field),
+            label: label,
+            secret: true,
+            hasError: error != null,
+            inputFormatters: [form.inputFormatter(field)],
+          ),
+          if (error != null) FieldError(error),
+          if (help case final message?) RegistrationHelp(message),
+        ],
+      ),
     );
   }
 }

@@ -16,6 +16,7 @@ class CodeInput extends StatelessWidget {
     this.autofillHints,
     this.onChanged,
     this.onSubmitted,
+    this.inputFormatters,
   });
   final TextEditingController controller;
   final String label;
@@ -26,6 +27,7 @@ class CodeInput extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -85,10 +87,12 @@ class CodeInput extends StatelessWidget {
             onChanged: onChanged,
             onSubmitted: onSubmitted,
             keyboardType: TextInputType.number,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(6),
-            ],
+            inputFormatters:
+                inputFormatters ??
+                [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(6),
+                ],
             style: const TextStyle(color: Colors.transparent),
             cursorColor: Colors.transparent,
             decoration: const InputDecoration(

@@ -27,6 +27,73 @@ void main() {
     },
   );
 
+  test('el registro solo acepta el dominio gmail.com', () {
+    for (final email in [
+      'persona@outlook.com',
+      'persona@hotmail.com',
+      'persona@yahoo.com',
+      'persona@googlemail.com',
+      'persona@sub.gmail.com',
+      'persona@gmail.com.ejemplo.com',
+    ]) {
+      expect(
+        validator.validate(RegistrationField.email, {
+          ...validRegistration(),
+          RegistrationField.email: email,
+        }),
+        isNotNull,
+      );
+    }
+    for (final email in ['persona@gmail.com', 'persona@GMAIL.COM']) {
+      expect(
+        validator.validate(RegistrationField.email, {
+          ...validRegistration(),
+          RegistrationField.email: email,
+        }),
+        isNull,
+      );
+    }
+  });
+
+  test('nombres y apellidos requieren al menos tres caracteres', () {
+    for (final field in [
+      RegistrationField.name,
+      RegistrationField.middleName,
+      RegistrationField.paternalSurname,
+      RegistrationField.maternalSurname,
+    ]) {
+      expect(
+        validator.validate(field, {...validRegistration(), field: 'Al'}),
+        'Ingresa entre 3 y 50 caracteres.',
+      );
+      expect(
+        validator.validate(field, {...validRegistration(), field: 'Ana'}),
+        isNull,
+      );
+      expect(
+        validator.validate(field, {
+          ...validRegistration(),
+          field: List.filled(50, 'A').join(),
+        }),
+        isNull,
+      );
+      expect(
+        validator.validate(field, {
+          ...validRegistration(),
+          field: List.filled(51, 'A').join(),
+        }),
+        isNotNull,
+      );
+    }
+    expect(
+      validator.validate(RegistrationField.middleName, {
+        ...validRegistration(),
+        RegistrationField.middleName: '',
+      }),
+      isNull,
+    );
+  });
+
   test('respeta fechas reales y el límite exacto de mayoría de edad', () {
     String? birth(String value) => validator.validate(
       RegistrationField.birthDate,
@@ -132,63 +199,60 @@ void main() {
     }
   });
 
-  test(
-    'respeta los 72 bytes UTF-8 y confirma contraseña y PIN sin recortarlos',
-    () {
-      final boundary = '${List.filled(34, 'Á').join()}aa1!';
+  test('exige exactamente 8 caracteres y confirma contraseña y PIN sin recortarlos', () {
+    const boundary = 'Ábcd12!A';
+    expect(
+      validator.validate(RegistrationField.password, {
+        ...validRegistration(),
+        RegistrationField.password: boundary,
+      }),
+      isNull,
+    );
+    expect(
+      validator.validate(RegistrationField.password, {
+        ...validRegistration(),
+        RegistrationField.password: '${boundary}a',
+      }),
+      isNotNull,
+    );
+    for (final password in [
+      'Corta1!',
+      'sindigitos!',
+      'SINSIMBOLO1',
+      'SinSimbolo1',
+      'SinNumero!',
+    ]) {
       expect(
         validator.validate(RegistrationField.password, {
           ...validRegistration(),
-          RegistrationField.password: boundary,
-        }),
-        isNull,
-      );
-      expect(
-        validator.validate(RegistrationField.password, {
-          ...validRegistration(),
-          RegistrationField.password: '${boundary}a',
+          RegistrationField.password: password,
         }),
         isNotNull,
+        reason: password,
       );
-      for (final password in [
-        'Corta1!',
-        'sindigitos!',
-        'SINSIMBOLO1',
-        'SinSimbolo1',
-        'SinNumero!',
-      ]) {
-        expect(
-          validator.validate(RegistrationField.password, {
-            ...validRegistration(),
-            RegistrationField.password: password,
-          }),
-          isNotNull,
-          reason: password,
-        );
-      }
-      expect(
-        validator.validate(RegistrationField.passwordConfirmation, {
-          ...validRegistration(),
-          RegistrationField.passwordConfirmation: 'ClaveSegura1!',
-        }),
-        'Las contraseñas no coinciden.',
-      );
-      expect(
-        validator.validate(RegistrationField.pinConfirmation, {
-          ...validRegistration(),
-          RegistrationField.pinConfirmation: '123456',
-        }),
-        'Los PIN no coinciden.',
-      );
-      expect(
-        validator.validate(RegistrationField.pin, {
-          ...validRegistration(),
-          RegistrationField.pin: '01234a',
-        }),
-        isNotNull,
-      );
-    },
-  );
+    }
+    expect(
+      validator.validate(RegistrationField.passwordConfirmation, {
+        ...validRegistration(),
+        RegistrationField.passwordConfirmation: 'Abcd1! A',
+      }),
+      'Las contraseñas no coinciden.',
+    );
+    expect(
+      validator.validate(RegistrationField.pinConfirmation, {
+        ...validRegistration(),
+        RegistrationField.pinConfirmation: '123456',
+      }),
+      'Los PIN no coinciden.',
+    );
+    expect(
+      validator.validate(RegistrationField.pin, {
+        ...validRegistration(),
+        RegistrationField.pin: '01234a',
+      }),
+      isNotNull,
+    );
+  });
 
   test('mapea el contrato sin confirmaciones y conserva una instantánea de los datos', () {
     final values = validRegistration()
@@ -209,10 +273,10 @@ void main() {
       'estadoCivil': 'Soltero/a',
       'correo': 'mariana@gmail.com',
       'telefonoMovil': '5512345678',
-      'ocupacion': 'Analista',
+      'ocupacion': 'Asesor y analista en finanzas',
       'empresa': 'Servicios SA',
       'ingresoMensual': 18000.5,
-      'contrasena': ' ClaveSegura1! ',
+      'contrasena': ' Abcd1! ',
       'pin': '012345',
       'domicilio': {
         'calle': 'Reforma',
@@ -259,11 +323,11 @@ void main() {
   test('actualiza validaciones dependientes y errores del servidor al corregir datos', () {
     final form = RegistrationFormController(validator: validator);
     addTearDown(form.dispose);
-    validRegistration().forEach((field, value) => form[field].text = value);
+    seedRegistrationForm(form);
     expect(form.validate(RegistrationField.values), isTrue);
-    form[RegistrationField.password].text = 'OtraClave1!';
+    form[RegistrationField.password].text = 'Otra1!Aa';
     expect(form.error(RegistrationField.passwordConfirmation), isNotNull);
-    form[RegistrationField.passwordConfirmation].text = 'OtraClave1!';
+    form[RegistrationField.passwordConfirmation].text = 'Otra1!Aa';
     expect(form.error(RegistrationField.passwordConfirmation), isNull);
     form.applyServerErrors({
       RegistrationField.email: 'El correo ya está registrado',

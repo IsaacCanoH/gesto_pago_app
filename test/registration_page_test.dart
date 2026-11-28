@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gesto_pago_app/app/app.dart';
 import 'package:gesto_pago_app/app/theme.dart';
-import 'package:gesto_pago_app/core/network/api_client.dart';
 import 'package:gesto_pago_app/features/registration/data/models/client_registration_request.dart';
 import 'package:gesto_pago_app/features/registration/data/models/registered_client.dart';
 import 'package:gesto_pago_app/features/registration/data/registration_repository.dart';
@@ -16,9 +15,10 @@ import 'package:gesto_pago_app/features/registration/presentation/pages/registra
 import 'package:gesto_pago_app/features/registration/presentation/widgets/registration_fields.dart';
 
 import 'support/registration_fixtures.dart';
+import 'support/registration_catalog_fixtures.dart';
 
 class _RegistrationRepository extends RegistrationRepository {
-  _RegistrationRepository() : super(const ApiClient(null));
+  _RegistrationRepository() : super(RegistrationCatalogFixtureClient());
 
   final requests = <ClientRegistrationRequest>[];
   Completer<RegisteredClient> response = Completer();
@@ -34,7 +34,7 @@ RegistrationFormController seedForm(WidgetTester tester) {
   final form = tester
       .widget<RegistrationTextField>(find.byType(RegistrationTextField).first)
       .form;
-  validRegistration().forEach((field, value) => form[field].text = value);
+  seedRegistrationForm(form);
   return form;
 }
 
@@ -63,16 +63,20 @@ void main() {
     final field = tester.widget<RegistrationTextField>(
       find.byType(RegistrationTextField).first,
     );
+    await tester.enterText(find.byType(TextField).first, 'A');
     await tester.enterText(find.byType(TextField).first, 'A1');
+    await tester.pumpAndSettle();
+    expect(find.text('Solo admite letras y espacios.'), findsOneWidget);
+    expect(field.form.text(RegistrationField.name), 'A');
     await nextStep(tester);
     expect(find.text('Paso 1 de 7'), findsOneWidget);
-    expect(find.text('Usa solo letras y espacios.'), findsOneWidget);
+    expect(find.text('Ingresa entre 3 y 50 caracteres.'), findsOneWidget);
     expect(find.byType(FieldError), findsWidgets);
     expect(field.form.focusNode(RegistrationField.name).hasFocus, isTrue);
     expect(repository.requests, isEmpty);
     await tester.enterText(find.byType(TextField).first, 'Ángela');
     await tester.pumpAndSettle();
-    expect(find.text('Usa solo letras y espacios.'), findsNothing);
+    expect(find.text('Ingresa entre 3 y 50 caracteres.'), findsNothing);
   });
 
   testWidgets('conserva los datos al volver y editar desde el resumen', (
@@ -223,13 +227,13 @@ void main() {
         const RegisteredClient(
           id: 42,
           accountEnding: '0724',
-          initialBalance: 0,
+          initialBalance: 500,
         ),
       );
       await tester.pumpAndSettle();
       expect(find.text('Registro completado'), findsOneWidget);
       expect(find.text('•••• 0724'), findsOneWidget);
-      expect(find.text('\$0.00 MXN'), findsOneWidget);
+      expect(find.text('\$500.00 MXN'), findsOneWidget);
       expect(find.text('Crear mi cuenta'), findsNothing);
       expect(form[RegistrationField.password].text, isEmpty);
       expect(form[RegistrationField.pin].text, isEmpty);
@@ -378,7 +382,7 @@ void main() {
     final repository = _RegistrationRepository();
     await tester.pumpWidget(_registrationApp(repository));
     final form = seedForm(tester);
-    form[RegistrationField.passwordConfirmation].text = 'OtraClave1!';
+    form[RegistrationField.passwordConfirmation].text = 'Otra1!Aa';
     form[RegistrationField.pinConfirmation].text = '123456';
     for (var step = 0; step < 5; step++) {
       await nextStep(tester);
