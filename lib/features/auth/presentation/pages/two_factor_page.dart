@@ -72,7 +72,7 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
           ? 'Ingresa el código de seis dígitos de Google Authenticator.'
           : 'Ingresa el código de seis dígitos que enviamos a tu correo.',
       showBrandName: true,
-      alignWithSignIn: true,
+      alignWithSignIn: model.enrollment == null,
       child: Builder(
         builder: (context) {
           final wait = model.resendWaitSeconds;

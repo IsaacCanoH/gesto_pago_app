@@ -47,7 +47,7 @@ class AuthPageLayout extends StatelessWidget {
       );
     }
     final content = SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: Column(
@@ -59,7 +59,7 @@ class AuthPageLayout extends StatelessWidget {
               title,
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                 color: const Color(0xFF3F2A67),
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(height: 8),
@@ -69,7 +69,9 @@ class AuthPageLayout extends StatelessWidget {
                   ?.copyWith(color: const Color(0xFF756B82)),
             ),
             const SizedBox(height: 32),
-            child,
+            Surface(
+              child: Padding(padding: const EdgeInsets.all(20), child: child),
+            ),
           ],
         ),
       ),
@@ -78,7 +80,7 @@ class AuthPageLayout extends StatelessWidget {
     return Scaffold(
       appBar: appBar,
       extendBodyBehindAppBar: appBar != null,
-      backgroundColor: const Color(0xFFF9F8FC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           const _DecorativeBackground(),
@@ -114,14 +116,7 @@ class _BrandMark extends StatelessWidget {
         height: 54,
         decoration: BoxDecoration(
           color: AuthPageLayout._primaryPurple,
-          borderRadius: BorderRadius.circular(17),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x448764C1),
-              blurRadius: 16,
-              offset: Offset(0, 8),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(8),
         ),
         child: const DesktopIcon(
           Icons.account_balance_wallet_rounded,

@@ -315,6 +315,7 @@ void main() {
       expect(client.requests, hasLength(2));
       expect(tester.widget<TextField>(input).controller!.text, '012345');
       client.response = Completer<Map<String, dynamic>>();
+      await tester.ensureVisible(find.text('Verificar código'));
       await tester.tap(find.text('Verificar código'));
       await tester.pump();
       expect(client.requests, hasLength(3));

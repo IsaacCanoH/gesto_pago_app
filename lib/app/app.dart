@@ -56,7 +56,7 @@ class _GestoPagoAppState extends State<GestoPagoApp>
   final _tab = ValueNotifier<int>(0);
   late final client = ApiClient(ApiConfig.baseUrl);
   late final repository =
-      widget.authRepository ?? AuthRepository(client, useAuthenticator: kIsWeb);
+      widget.authRepository ?? AuthRepository(client, useAuthenticator: true);
   late final registration =
       widget.registrationRepository ?? RegistrationRepository(client);
   late final sessions = SessionViewModel(repository);
@@ -109,7 +109,7 @@ class _GestoPagoAppState extends State<GestoPagoApp>
     _customerName = null;
     sessions.start(session);
     final email = _sessionEmail;
-    if (kIsWeb && email != null) {
+    if (email != null) {
       unawaited(_loadCustomerName(email, session.token));
     }
   }
@@ -135,23 +135,27 @@ class _GestoPagoAppState extends State<GestoPagoApp>
       title: 'Gesto Pago',
       debugShowCheckedModeBanner: false,
       theme: kIsWeb ? desktopTheme() : gestoPagoTheme(),
-      builder: (context, child) => !kIsWeb || sessions.current == null
-          ? child!
-          : ServiceImages(
-              images: _images,
-              child: DesktopScope(
-                tab: _tab,
-                onSelect: _selectTab,
-                onLogout: sessions.signOut,
-                closing: sessions.closing,
-                customerName: _customerName,
-                logoutError: sessions.logoutError,
-                child: child!,
-              ),
-            ),
+      builder: (context, child) {
+        if (sessions.current == null) return child!;
+        return ServiceImages(
+          images: _images,
+          child: kIsWeb
+              ? DesktopScope(
+                  tab: _tab,
+                  onSelect: _selectTab,
+                  onLogout: sessions.signOut,
+                  closing: sessions.closing,
+                  customerName: _customerName,
+                  logoutError: sessions.logoutError,
+                  child: child!,
+                )
+              : child!,
+        );
+      },
       home: sessions.current != null
           ? AppShell(
               desktopTab: _tab,
+              customerName: _customerName,
               catalogRepository: catalog,
               accountsRepository: accounts,
               historyRepository: history,
