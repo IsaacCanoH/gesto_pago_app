@@ -105,18 +105,30 @@ class DesktopPagination extends StatelessWidget {
   final VoidCallback? previous;
   final VoidCallback? next;
   @override
-  Widget build(BuildContext context) => Wrap(
-    alignment: WrapAlignment.center,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    spacing: 24,
-    runSpacing: 12,
+  Widget build(BuildContext context) => Row(
     children: [
-      OutlinedButton(onPressed: previous, child: const Text('Anterior')),
-      Text(
-        'Página ${page + 1} de $total',
-        style: const TextStyle(color: muted),
+      Expanded(
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton(
+            onPressed: previous,
+            child: const Text('Anterior'),
+          ),
+        ),
       ),
-      FilledButton(onPressed: next, child: const Text('Siguiente')),
+      Expanded(
+        child: Text(
+          'Página ${page + 1} de $total',
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: muted),
+        ),
+      ),
+      Expanded(
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: FilledButton(onPressed: next, child: const Text('Siguiente')),
+        ),
+      ),
     ],
   );
 }
