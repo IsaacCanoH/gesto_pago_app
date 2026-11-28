@@ -17,26 +17,5 @@ class AccountsRepository {
     }
   }
 
-  Future<void> deactivate(String token, int idCuenta) async {
-    try {
-      final response = await client.post('cuentas/desactivar', {
-        'idCuenta': idCuenta,
-      }, token: token);
-      if (response['codigo'] != 0) {
-        throw const ApiException(
-          'No pudimos confirmar la desactivación. Actualiza tus cuentas.',
-        );
-      }
-    } on ApiException catch (failure) {
-      final message = switch (failure.statusCode) {
-        404 => 'La cuenta ya no está disponible. Actualiza tus cuentas.',
-        409 => 'La cuenta debe tener saldo cero para desactivarla.',
-        null => 'No pudimos confirmar la desactivación. Actualiza tus cuentas.',
-        _ => failure.message,
-      };
-      throw ApiException(message, statusCode: failure.statusCode);
-    }
-  }
-
   static const _invalidResponse = ApiException('No pudimos leer tus cuentas.');
 }
