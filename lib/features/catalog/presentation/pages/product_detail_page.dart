@@ -5,6 +5,7 @@ import 'desktop/product_detail_desktop_view.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/ui/app_widgets.dart';
+import '../../../../core/ui/service_image.dart';
 import '../../../purchases/data/purchases_repository.dart';
 import '../../../purchases/presentation/pages/purchase_page.dart';
 import '../../data/models/product.dart';
@@ -169,7 +170,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: ProductMark(fixed: product.fixed),
+            child: ServiceImage(
+              name: product.service,
+              serviceId: product.serviceId,
+              size: 64,
+            ),
           ),
           const SizedBox(height: 14),
           PageHeading(product.service, subtitle: product.description),
