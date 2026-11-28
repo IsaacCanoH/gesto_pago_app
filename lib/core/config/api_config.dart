@@ -8,7 +8,9 @@ class ApiConfig {
         defaultTargetPlatform == TargetPlatform.android) {
       return Uri.parse('http://10.0.2.2:8080');
     }
-    final uri = Uri.tryParse(value);
+    final uri = kIsWeb && value.startsWith('/') && !value.startsWith('//')
+        ? Uri.base.resolve(value)
+        : Uri.tryParse(value);
     if (uri == null ||
         !uri.hasAuthority ||
         uri.userInfo.isNotEmpty ||

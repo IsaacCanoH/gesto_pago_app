@@ -110,6 +110,7 @@ void main() {
       expect(client.requests.last.$2, {
         'idVerificacion': 'reto-totp',
         'codigo': '012345',
+        'plataforma': 'MOVIL',
       });
     },
   );

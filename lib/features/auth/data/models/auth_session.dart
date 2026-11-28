@@ -3,6 +3,7 @@ class AuthSession {
     required this.token,
     required this.expiresAt,
     this.refreshToken,
+    this.refreshInCookie = false,
     this.refreshExpiresAt,
   });
 
@@ -11,6 +12,7 @@ class AuthSession {
     final token = json['token'];
     final expiresAt = _readDate(json['expiraEn']);
     final refresh = json['refreshToken'];
+    final inCookie = json['renovacionPorCookie'] == true;
     final refreshExpiry = _readDate(json['refreshExpiraEn']);
     if (token is! String ||
         token.trim().isEmpty ||
@@ -18,9 +20,9 @@ class AuthSession {
         !expiresAt.isAfter(DateTime.now())) {
       throw const FormatException();
     }
-    if ((refresh != null || json['refreshExpiraEn'] != null) &&
-        (refresh is! String ||
-            refresh.trim().isEmpty ||
+    if ((inCookie || refresh != null || json['refreshExpiraEn'] != null) &&
+        ((!inCookie && (refresh is! String || refresh.trim().isEmpty)) ||
+            (inCookie && refresh != null) ||
             refreshExpiry == null ||
             !refreshExpiry.isAfter(DateTime.now()))) {
       throw const FormatException();
@@ -29,6 +31,7 @@ class AuthSession {
       token: token,
       expiresAt: expiresAt,
       refreshToken: refresh as String?,
+      refreshInCookie: inCookie,
       refreshExpiresAt: refreshExpiry,
     );
   }
@@ -39,6 +42,8 @@ class AuthSession {
   final String token;
   final DateTime expiresAt;
   final String? refreshToken;
+  final bool refreshInCookie;
+  bool get canRefresh => refreshInCookie || refreshToken != null;
   final DateTime? refreshExpiresAt;
 
   DateTime get sessionExpiresAt => refreshExpiresAt ?? expiresAt;

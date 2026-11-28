@@ -18,6 +18,9 @@ class SessionViewModel extends ChangeNotifier {
   bool _disposed = false;
   int _generation = 0;
   Timer? _expiry;
+  Timer? _monitor;
+  bool _foreground = true;
+  Future<void>? _checking;
   Future<AuthSession>? _refreshing;
 
   void start(AuthSession session) {
@@ -33,6 +36,7 @@ class SessionViewModel extends ChangeNotifier {
       session.sessionExpiresAt.difference(DateTime.now()),
       checkExpiry,
     );
+    _scheduleMonitor();
     notifyListeners();
   }
 
@@ -40,12 +44,65 @@ class SessionViewModel extends ChangeNotifier {
     _generation++;
     _expiry?.cancel();
     _refreshing = null;
+    _monitor?.cancel();
+    _checking = null;
     current = null;
     initialToken = null;
     notice = message;
     closing = false;
     logoutError = null;
     if (!_disposed) notifyListeners();
+  }
+
+  void setForeground(bool visible) {
+    _foreground = visible;
+    _monitor?.cancel();
+    if (visible) {
+      checkExpiry();
+      _scheduleMonitor();
+      unawaited(checkActive());
+    }
+  }
+
+  void _scheduleMonitor() {
+    _monitor?.cancel();
+    if (!_foreground || _disposed || current == null) return;
+    _monitor = Timer.periodic(
+      const Duration(seconds: 15),
+      (_) => unawaited(checkActive()),
+    );
+  }
+
+  Future<void> checkActive() {
+    if (_disposed || !_foreground || current == null || closing) {
+      return Future.value();
+    }
+    final checking = _checking;
+    if (checking != null) return checking;
+    final generation = _generation;
+    final sourceToken = initialToken!;
+    final operation = _checkActive(sourceToken, generation);
+    _checking = operation;
+    return operation.whenComplete(() {
+      if (identical(_checking, operation)) _checking = null;
+    });
+  }
+
+  Future<void> _checkActive(String sourceToken, int generation) async {
+    try {
+      final token = await _accessToken(sourceToken);
+      if (_disposed || generation != _generation) return;
+      await repository.checkSession(token);
+    } on ApiException catch (failure) {
+      if (_disposed || generation != _generation) return;
+      if (failure.statusCode == 401 || failure.statusCode == 403) {
+        clear(
+          message: failure.reason == 'SESION_SUSTITUIDA'
+              ? _replacedMessage
+              : 'Tu sesión terminó. Inicia sesión de nuevo.',
+        );
+      }
+    }
   }
 
   void checkExpiry() {
@@ -78,7 +135,7 @@ class SessionViewModel extends ChangeNotifier {
       throw _expired;
     }
     final now = DateTime.now();
-    final threshold = session.refreshToken == null
+    final threshold = !session.canRefresh
         ? now
         : now.add(const Duration(seconds: 30));
     if (session.expiresAt.isAfter(threshold) &&
@@ -101,12 +158,13 @@ class SessionViewModel extends ChangeNotifier {
   Future<AuthSession> _renew(AuthSession session, int generation) async {
     try {
       final refresh = session.refreshToken;
-      if (refresh == null) throw _expired;
-      final renewed = await repository.refresh(refresh);
+      if (!session.canRefresh) throw _expired;
+      final renewed = await repository.refresh(refresh ?? '');
       if (_disposed || generation != _generation) throw _expired;
       final expiry = session.refreshExpiresAt;
       final newExpiry = renewed.refreshExpiresAt;
-      if (renewed.refreshToken == null ||
+      if (!renewed.canRefresh ||
+          renewed.refreshInCookie != session.refreshInCookie ||
           expiry == null ||
           newExpiry == null ||
           !newExpiry.isAtSameMomentAs(expiry)) {
@@ -115,9 +173,17 @@ class SessionViewModel extends ChangeNotifier {
       current = renewed;
       notifyListeners();
       return renewed;
-    } on ApiException {
-      if (!_disposed && generation == _generation) {
-        clear(message: 'No pudimos renovar tu sesión. Inicia sesión de nuevo.');
+    } on ApiException catch (failure) {
+      if (!_disposed &&
+          generation == _generation &&
+          (failure.statusCode == null ||
+              failure.statusCode == 401 ||
+              failure.statusCode == 403)) {
+        clear(
+          message: failure.reason == 'SESION_SUSTITUIDA'
+              ? _replacedMessage
+              : 'No pudimos renovar tu sesión. Inicia sesión de nuevo.',
+        );
       }
       rethrow;
     }
@@ -152,8 +218,12 @@ class SessionViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _expiry?.cancel();
+    _monitor?.cancel();
     super.dispose();
   }
+
+  static const _replacedMessage =
+      'Tu sesión se cerró porque continuaste en otro dispositivo.';
 
   static const _expired = ApiException(
     'Tu sesión ya no está activa. Inicia sesión de nuevo.',

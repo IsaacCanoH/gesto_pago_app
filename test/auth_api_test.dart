@@ -89,7 +89,11 @@ void main() {
           [
             'POST',
             '/auth/2fa/verificar',
-            {'idVerificacion': 'reto-nuevo', 'codigo': '012345'},
+            {
+              'idVerificacion': 'reto-nuevo',
+              'codigo': '012345',
+              'plataforma': 'MOVIL',
+            },
           ],
           [
             'POST',

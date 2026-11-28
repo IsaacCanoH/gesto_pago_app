@@ -10,7 +10,7 @@ import 'package:gesto_pago_app/features/registration/presentation/widgets/regist
 
 void main() {
   test(
-    'indicador y validador coinciden con longitud exacta y cada requisito',
+    'indicador y validador coinciden con longitud permitida y cada requisito',
     () {
       final validator = RegistrationValidator();
       for (final value in [
@@ -30,7 +30,12 @@ void main() {
         'Abcd1!A\u2029',
       ]) {
         final assessment = PasswordAssessment(value);
-        final expected = ['Abcd12!A', 'Ábcd12!A', ' Abcd1! '].contains(value);
+        final expected = [
+          'Abcd12!A',
+          'Ábcd12!A',
+          ' Abcd1! ',
+          'Abcde12!A',
+        ].contains(value);
         expect(assessment.isValid, expected, reason: value);
         expect(assessment.error == null, expected, reason: value);
         expect(assessment.progress == 1, expected, reason: value);
@@ -69,7 +74,7 @@ void main() {
         isFalse,
       );
       expect(
-        PasswordAssessment('Abcde12!A')
+        PasswordAssessment('${'A' * 65}a1!')
             .requirements[PasswordRequirement.length],
         isFalse,
       );
@@ -142,7 +147,7 @@ void main() {
             );
             expect(
               form[RegistrationField.password].text.length,
-              lessThanOrEqualTo(8),
+              lessThanOrEqualTo(64),
             );
             expect(form.error(RegistrationField.password), isNull);
             expect(tester.takeException(), isNull);
@@ -151,7 +156,7 @@ void main() {
           await tester.pumpAndSettle();
           final semantics = tester.ensureSemantics();
           expect(
-            find.bySemanticsLabel('Cumplido: Exactamente 8 caracteres'),
+            find.bySemanticsLabel('Cumplido: De 8 a 64 caracteres'),
             findsOneWidget,
           );
           expect(
@@ -171,7 +176,10 @@ void main() {
           );
           await tester.enterText(confirmation, 'Abcd12!A9');
           await tester.pumpAndSettle();
-          expect(form[RegistrationField.passwordConfirmation].text, 'Abcd12!A');
+          expect(
+            form[RegistrationField.passwordConfirmation].text,
+            'Abcd12!A9',
+          );
           await tester.ensureVisible(password);
           await tester.enterText(password, 'Abcd12!B');
           await tester.pumpAndSettle();

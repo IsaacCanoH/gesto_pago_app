@@ -43,7 +43,7 @@ enum RegistrationField {
     postalCode => 5,
     company || street => 150,
     monthlyIncome => 16,
-    password || passwordConfirmation => 8,
+    password || passwordConfirmation => 64,
     pin || pinConfirmation => 6,
     _ => 100,
   };

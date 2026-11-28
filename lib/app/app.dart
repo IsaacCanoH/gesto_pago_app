@@ -81,11 +81,15 @@ class _GestoPagoAppState extends State<GestoPagoApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null) {
+      sessions.setForeground(lifecycle == AppLifecycleState.resumed);
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) sessions.checkExpiry();
+    sessions.setForeground(state == AppLifecycleState.resumed);
   }
 
   @override

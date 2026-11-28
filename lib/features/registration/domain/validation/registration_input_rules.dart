@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../models/registration_field.dart';
 
 typedef RegistrationInputIssue = ({String message, bool limit});
@@ -43,6 +45,14 @@ class RegistrationInputRules {
             ? 'Admite hasta 13 enteros y 2 decimales, con un solo separador decimal.'
             : 'Solo admite números y un separador decimal.',
         limit: validCharacters,
+      );
+    }
+    if ((field == RegistrationField.password ||
+            field == RegistrationField.passwordConfirmation) &&
+        utf8.encode(text).length > 72) {
+      return (
+        message: 'La contraseña supera el tamaño permitido.',
+        limit: true,
       );
     }
     if (text.length > field.maxLength) {

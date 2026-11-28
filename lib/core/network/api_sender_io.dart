@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-Future<({int status, String body})> sendRequest(
+Future<({int status, String body, int? retryAfter})> sendRequest(
   Uri uri,
   String method,
   Map<String, String> headers,
@@ -21,6 +21,7 @@ Future<({int status, String body})> sendRequest(
       final response = await request.close();
       return (
         status: response.statusCode,
+        retryAfter: int.tryParse(response.headers.value('retry-after') ?? ''),
         body: await response.transform(utf8.decoder).join(),
       );
     })().timeout(timeout);

@@ -28,6 +28,12 @@ class AppFixtureClient extends ApiClient {
   @override
   Future<Map<String, dynamic>> get(String path, {required String token}) async {
     requests.add(path);
+    if (path == 'auth/sesion') {
+      return {
+        'codigo': 0,
+        'datos': {'activa': true},
+      };
+    }
     if (path == 'gestopago/productos') {
       return {
         'codigo': 0,

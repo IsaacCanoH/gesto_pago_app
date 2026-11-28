@@ -45,7 +45,7 @@ Future<void> runMobileFlow(
   await tester.enterText(find.byType(TextField).last, '123456');
   await tester.pumpAndSettle();
   expect(find.text('Recargas y pagos de servicios'), findsOneWidget);
-  expect(find.text('Bienvenido, Mariana López Cruz'), findsOneWidget);
+  expect(find.text('Bienvenid@, Mariana López Cruz'), findsOneWidget);
   expect(
     client.requests.where((path) => path == 'auth/totp/login'),
     hasLength(1),
