@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/formatting/payment_date.dart';
 import '../../../../core/ui/app_widgets.dart';
+import '../../../../core/ui/service_image.dart';
 import '../../data/models/purchase_draft.dart';
 import '../../data/models/purchase_result.dart';
 import '../../data/purchases_repository.dart';
@@ -154,7 +155,17 @@ class _PurchaseResultPageState extends State<PurchaseResultPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  DesktopIcon(icon, size: 48, color: color),
+                  Row(
+                    children: [
+                      ServiceImage(
+                        name: widget.draft.serviceName,
+                        serviceId: widget.draft.serviceId,
+                        size: 56,
+                      ),
+                      const Spacer(),
+                      DesktopIcon(icon, size: 36, color: color),
+                    ],
+                  ),
                   const SizedBox(height: 10),
                   PageHeading(
                     status?.label ?? 'Resultado sin confirmar',
@@ -167,7 +178,7 @@ class _PurchaseResultPageState extends State<PurchaseResultPage> {
             Text(
               widget.draft.amountLabel,
               style: Theme.of(context).textTheme.headlineLarge
-                  ?.copyWith(fontWeight: FontWeight.w800),
+                  ?.copyWith(fontWeight: FontWeight.w500),
             ),
             if (description != null) ...[
               const SizedBox(height: 12),
