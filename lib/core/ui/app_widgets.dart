@@ -58,23 +58,20 @@ class BrandMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Container(
-        width: 42,
-        height: 42,
-        decoration: BoxDecoration(
-          color: action,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: const DesktopIcon(
-          Icons.account_balance_wallet_outlined,
-          color: Colors.white,
-        ),
+      const DesktopIcon(
+        Icons.account_balance_wallet_outlined,
+        size: 44,
+        color: ink,
       ),
       const SizedBox(width: 12),
       const Flexible(
         child: Text(
           'Gesto Pago',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
+          style: TextStyle(
+            color: ink,
+            fontSize: 22,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
     ],

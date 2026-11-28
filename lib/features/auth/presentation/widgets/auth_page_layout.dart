@@ -69,9 +69,7 @@ class AuthPageLayout extends StatelessWidget {
                   ?.copyWith(color: const Color(0xFF756B82)),
             ),
             const SizedBox(height: 32),
-            Surface(
-              child: Padding(padding: const EdgeInsets.all(20), child: child),
-            ),
+            child,
           ],
         ),
       ),
@@ -108,23 +106,14 @@ class _BrandMark extends StatelessWidget {
   const _BrandMark();
 
   @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        width: 54,
-        height: 54,
-        decoration: BoxDecoration(
-          color: AuthPageLayout._primaryPurple,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: const DesktopIcon(
-          Icons.account_balance_wallet_rounded,
-          color: Colors.white,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const Align(
+    alignment: Alignment.centerLeft,
+    child: DesktopIcon(
+      Icons.account_balance_wallet_outlined,
+      size: 54,
+      color: Color(0xFF3F2A67),
+    ),
+  );
 }
 
 class _DecorativeBackground extends StatelessWidget {
