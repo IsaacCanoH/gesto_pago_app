@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'desktop/purchase_desktop_view.dart';
 
 import '../../../../core/ui/app_widgets.dart';
+import '../../../../core/ui/service_image.dart';
 import '../../../../core/ui/code_input.dart';
 import '../../data/models/charge_account.dart';
 import '../../data/models/purchase_draft.dart';
@@ -204,6 +205,15 @@ class _PurchasePageState extends State<PurchasePage> {
           appBar: AppBar(title: const Text('Confirmar compra')),
           body: PageBody(
             children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ServiceImage(
+                  name: widget.draft.serviceName,
+                  serviceId: widget.draft.serviceId,
+                  size: 56,
+                ),
+              ),
+              const SizedBox(height: 16),
               const PageHeading('Revisa tu compra'),
               const SizedBox(height: 24),
               buildReceipt(widget.draft),
