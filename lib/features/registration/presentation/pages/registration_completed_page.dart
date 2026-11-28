@@ -70,9 +70,9 @@ class RegistrationCompletedPage extends StatelessWidget {
                 child: Container(
                   width: 64,
                   height: 64,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFD9F2E4),
-                    shape: BoxShape.circle,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD9F2E4),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                   child: const DesktopIcon(
                     Icons.check_rounded,

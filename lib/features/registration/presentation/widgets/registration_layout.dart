@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/ui/app_widgets.dart';
+import '../../../../core/ui/app_backdrop.dart';
 
 class RegistrationLayout extends StatelessWidget {
   const RegistrationLayout({
@@ -21,67 +22,54 @@ class RegistrationLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: Stack(
-      fit: StackFit.expand,
-      children: [
-        Positioned(
-          top: -86,
-          right: -86,
-          child: IgnorePointer(
-            child: Container(
-              width: 190,
-              height: 190,
-              decoration: const BoxDecoration(
-                color: Color(0xFFEEE6F7),
-                shape: BoxShape.circle,
-              ),
+    body: AppBackdrop(
+      child: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 24, 12),
+                  child: Row(
+                    children: [
+                      if (onBack != null) ...[
+                        IconButton(
+                          tooltip: 'Volver',
+                          onPressed: canGoBack ? onBack : null,
+                          icon: const Icon(Icons.arrow_back_rounded),
+                          color: ink,
+                        ),
+                        const SizedBox(width: 8),
+                      ] else
+                        const SizedBox(width: 8),
+                      const Expanded(child: BrandMark()),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: scrollController,
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+                    child: child,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    border: Border(top: BorderSide(color: line)),
+                  ),
+                  child: footer,
+                ),
+              ],
             ),
           ),
         ),
-        SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 24, 12),
-                    child: Row(
-                      children: [
-                        if (onBack != null) ...[
-                          IconButton(
-                            tooltip: 'Volver',
-                            onPressed: canGoBack ? onBack : null,
-                            icon: const Icon(Icons.arrow_back_rounded),
-                            color: ink,
-                          ),
-                          const SizedBox(width: 8),
-                        ] else
-                          const SizedBox(width: 8),
-                        const Expanded(child: BrandMark()),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      controller: scrollController,
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-                      child: child,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-                    child: footer,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     ),
   );
 }
@@ -111,10 +99,10 @@ class RegistrationProgress extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.only(right: segment == total - 1 ? 0 : 6),
                   child: Container(
-                    height: 8,
+                    height: 6,
                     decoration: BoxDecoration(
-                      color: segment <= index ? brand : line,
-                      borderRadius: BorderRadius.circular(8),
+                      color: segment <= index ? action : line,
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),
@@ -124,7 +112,7 @@ class RegistrationProgress extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             'Paso ${index + 1} de $total',
-            style: const TextStyle(color: muted, fontSize: 15),
+            style: const TextStyle(color: muted, fontSize: 13),
           ),
         ],
       ),
