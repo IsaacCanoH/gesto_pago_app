@@ -6,6 +6,8 @@ import 'desktop/history_desktop_view.dart';
 import '../../../../app/theme.dart';
 import '../../../../core/formatting/payment_date.dart';
 import '../../../../core/ui/app_widgets.dart';
+import '../../../../core/ui/service_image.dart';
+import '../../../../core/ui/status_badge.dart';
 import '../../../purchases/data/models/purchase_result.dart';
 import '../../../purchases/data/purchases_repository.dart';
 import '../../data/history_repository.dart';
@@ -179,7 +181,7 @@ class _HistoryEntry extends StatelessWidget {
     final color = switch (status) {
       PurchaseStatus.successful => success,
       PurchaseStatus.rejected => danger,
-      PurchaseStatus.pending => action,
+      PurchaseStatus.pending => const Color(0xFF805300),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,34 +191,30 @@ class _HistoryEntry extends StatelessWidget {
             horizontal: 16,
             vertical: 6,
           ),
-          leading: switch (transaction.type) {
-            1 => const ProductMark(fixed: true),
-            2 => const ProductMark(fixed: false),
-            _ => const SizedBox.square(
-              dimension: 44,
-              child: Icon(Icons.payments_outlined, color: action),
-            ),
-          },
+          leading: ServiceImage(name: transaction.product, size: 44),
           title: Text(
             transaction.product,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(fontWeight: FontWeight.w500),
           ),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(formatPaymentDate(transaction.createdAt)),
-              Text('UPC ${transaction.upc}'),
+              const SizedBox(height: 5),
+              Text(
+                formatPaymentDate(transaction.createdAt),
+                style: const TextStyle(fontSize: 12, color: muted),
+              ),
+              Text(
+                'UPC ${transaction.upc}',
+                style: const TextStyle(fontSize: 12, color: muted),
+              ),
+              const SizedBox(height: 8),
               Text(
                 '${transaction.money} MXN',
-                style: const TextStyle(color: ink, fontWeight: FontWeight.w700),
+                style: const TextStyle(color: ink, fontWeight: FontWeight.w500),
               ),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  transaction.statusLabel,
-                  style: TextStyle(color: color, fontWeight: FontWeight.w700),
-                ),
-              ),
+              const SizedBox(height: 8),
+              StatusBadge(label: transaction.statusLabel, color: color),
             ],
           ),
           trailing: const Icon(Icons.chevron_right),
