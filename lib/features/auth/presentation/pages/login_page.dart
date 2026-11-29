@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/ui/desktop/desktop_icons.dart';
+
 import '../../../../core/ui/app_widgets.dart';
 import '../../data/auth_repository.dart';
 import '../../data/models/auth_session.dart';
@@ -16,11 +18,13 @@ class LoginPage extends StatefulWidget {
     required this.registrationRepository,
     required this.onSignedIn,
     this.sessionMessage,
+    this.onEmailVerified,
   });
   final AuthRepository repository;
   final RegistrationRepository registrationRepository;
   final ValueChanged<AuthSession> onSignedIn;
   final String? sessionMessage;
+  final ValueChanged<String>? onEmailVerified;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -58,7 +62,10 @@ class _LoginPageState extends State<LoginPage> {
             TwoFactorPage(repository: widget.repository, challenge: challenge),
       ),
     );
-    if (mounted && session != null) widget.onSignedIn(session);
+    if (mounted && session != null) {
+      widget.onEmailVerified?.call(submittedEmail);
+      widget.onSignedIn(session);
+    }
   }
 
   Future<void> _register() async {
@@ -107,7 +114,7 @@ class _LoginPageState extends State<LoginPage> {
                 ],
                 decoration: const InputDecoration(
                   labelText: 'Correo electrónico',
-                  prefixIcon: Icon(Icons.person_outline),
+                  prefixIcon: DesktopIcon(Icons.person_outline),
                 ),
                 errorBuilder: (context, error) => FieldError(error),
                 validator: validateEmail,
@@ -124,7 +131,7 @@ class _LoginPageState extends State<LoginPage> {
                 onFieldSubmitted: (_) => submit(),
                 decoration: InputDecoration(
                   labelText: 'Contraseña',
-                  prefixIcon: const Icon(Icons.lock_outline),
+                  prefixIcon: const DesktopIcon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     tooltip: showPassword
                         ? 'Ocultar contraseña'
@@ -132,7 +139,7 @@ class _LoginPageState extends State<LoginPage> {
                     onPressed: model.busy
                         ? null
                         : () => setState(() => showPassword = !showPassword),
-                    icon: Icon(
+                    icon: DesktopIcon(
                       showPassword
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,

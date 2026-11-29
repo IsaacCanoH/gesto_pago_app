@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../../../core/ui/desktop/desktop_icons.dart';
+
+import 'desktop/purchase_result_desktop_view.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/formatting/payment_date.dart';
 import '../../../../core/ui/app_widgets.dart';
+import '../../../../core/ui/service_image.dart';
 import '../../data/models/purchase_draft.dart';
 import '../../data/models/purchase_result.dart';
 import '../../data/purchases_repository.dart';
 import '../view_models/purchase_result_view_model.dart';
+import '../widgets/payment_issue.dart';
 
 class PurchaseResultPage extends StatefulWidget {
   const PurchaseResultPage({
@@ -67,6 +75,11 @@ class _PurchaseResultPageState extends State<PurchaseResultPage> {
             const Divider(),
             ReceiptRow('Autorización', authorization),
           ],
+          if (result != null && result.hasIssue)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: PaymentIssue(result: result),
+            ),
         ],
       ),
     );
@@ -102,6 +115,43 @@ class _PurchaseResultPageState extends State<PurchaseResultPage> {
           'No pudimos confirmar el resultado. Evita repetir el pago hasta verificar el cargo.',
         ),
       };
+      if (kIsWeb) {
+        return PurchaseResultDesktopView(
+          draft: widget.draft,
+          title: status?.label ?? 'Resultado sin confirmar',
+          icon: icon,
+          color: color,
+          description: description,
+          receipt: buildReceipt(result),
+          actions: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (model.error case final error?) FieldError(error),
+              if (status == PurchaseStatus.pending) ...[
+                FilledButton(
+                  onPressed: model.loading ? null : model.refresh,
+                  child: Text(
+                    model.loading ? 'Consultando estado…' : 'Consultar estado',
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (result != null) ...[
+                OutlinedButton.icon(
+                  onPressed: () => copyUpc(result.upc),
+                  icon: const DesktopIcon(Icons.copy_outlined, size: 18),
+                  label: const Text('Copiar UPC'),
+                ),
+                const SizedBox(height: 12),
+              ],
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Volver al catálogo'),
+              ),
+            ],
+          ),
+        );
+      }
       return Scaffold(
         appBar: AppBar(title: const Text('Resultado de compra')),
         body: PageBody(
@@ -111,7 +161,17 @@ class _PurchaseResultPageState extends State<PurchaseResultPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, size: 48, color: color),
+                  Row(
+                    children: [
+                      ServiceImage(
+                        name: widget.draft.serviceName,
+                        serviceId: widget.draft.serviceId,
+                        size: 56,
+                      ),
+                      const Spacer(),
+                      DesktopIcon(icon, size: 36, color: color),
+                    ],
+                  ),
                   const SizedBox(height: 10),
                   PageHeading(
                     status?.label ?? 'Resultado sin confirmar',
@@ -124,7 +184,7 @@ class _PurchaseResultPageState extends State<PurchaseResultPage> {
             Text(
               widget.draft.amountLabel,
               style: Theme.of(context).textTheme.headlineLarge
-                  ?.copyWith(fontWeight: FontWeight.w800),
+                  ?.copyWith(fontWeight: FontWeight.w500),
             ),
             if (description != null) ...[
               const SizedBox(height: 12),
@@ -146,7 +206,7 @@ class _PurchaseResultPageState extends State<PurchaseResultPage> {
             if (result != null)
               TextButton.icon(
                 onPressed: () => copyUpc(result.upc),
-                icon: const Icon(Icons.copy_outlined),
+                icon: const DesktopIcon(Icons.copy_outlined),
                 label: const Text('Copiar UPC'),
               ),
             OutlinedButton(

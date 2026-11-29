@@ -1,51 +1,48 @@
 import 'package:flutter/material.dart';
 
+import '../controllers/registration_catalogs_controller.dart';
 import '../controllers/registration_form_controller.dart';
+import '../widgets/registration_catalog_select.dart';
 import '../widgets/registration_fields.dart';
 
 class AddressStep extends StatelessWidget {
-  const AddressStep({super.key, required this.form});
+  const AddressStep({super.key, required this.form, required this.catalogs});
 
   final RegistrationFormController form;
-
-  static const _states = [
-    'Aguascalientes',
-    'Baja California',
-    'Baja California Sur',
-    'Campeche',
-    'Chiapas',
-    'Chihuahua',
-    'Ciudad de México',
-    'Coahuila',
-    'Colima',
-    'Durango',
-    'Estado de México',
-    'Guanajuato',
-    'Guerrero',
-    'Hidalgo',
-    'Jalisco',
-    'Michoacán',
-    'Morelos',
-    'Nayarit',
-    'Nuevo León',
-    'Oaxaca',
-    'Puebla',
-    'Querétaro',
-    'Quintana Roo',
-    'San Luis Potosí',
-    'Sinaloa',
-    'Sonora',
-    'Tabasco',
-    'Tamaulipas',
-    'Tlaxcala',
-    'Veracruz',
-    'Yucatán',
-    'Zacatecas',
-  ];
+  final RegistrationCatalogsController catalogs;
 
   @override
   Widget build(BuildContext context) => RegistrationFieldList(
+    desktopGroups: const [
+      [0],
+      [1, 2],
+      [3],
+      [4],
+      [5, 6],
+      [7],
+    ],
     children: [
+      RegistrationCatalogSelect(
+        inlineLabel: true,
+        form: form,
+        catalogs: catalogs,
+        field: RegistrationField.country,
+        label: 'País',
+      ),
+      RegistrationCatalogSelect(
+        inlineLabel: true,
+        form: form,
+        catalogs: catalogs,
+        field: RegistrationField.state,
+        label: 'Estado',
+      ),
+      RegistrationCatalogSelect(
+        inlineLabel: true,
+        form: form,
+        catalogs: catalogs,
+        field: RegistrationField.municipality,
+        label: 'Municipio o alcaldía',
+      ),
       RegistrationTextField(
         inlineLabel: true,
         form: form,
@@ -56,6 +53,7 @@ class AddressStep extends StatelessWidget {
         autofillHints: const [AutofillHints.streetAddressLine1],
       ),
       RegistrationFieldPair(
+        maxWidth: 392,
         firstFlex: 4,
         secondFlex: 6,
         first: RegistrationTextField(
@@ -84,39 +82,14 @@ class AddressStep extends StatelessWidget {
       RegistrationTextField(
         inlineLabel: true,
         form: form,
-        field: RegistrationField.municipality,
-        label: 'Municipio o alcaldía',
-        hint: 'Tu municipio o alcaldía',
-        capitalization: TextCapitalization.words,
-        autofillHints: const [AutofillHints.addressCity],
+        field: RegistrationField.postalCode,
+        label: 'Código postal',
+        hint: '5 dígitos',
+        keyboardType: TextInputType.number,
+        autofillHints: const [AutofillHints.postalCode],
       ),
-      RegistrationSelect(
-        inlineLabel: true,
-        form: form,
-        field: RegistrationField.state,
-        label: 'Estado',
-        options: _states,
-      ),
-      RegistrationFieldPair(
-        firstFlex: 4,
-        secondFlex: 6,
-        first: RegistrationTextField(
-          inlineLabel: true,
-          form: form,
-          field: RegistrationField.postalCode,
-          label: 'Código postal',
-          hint: '5 dígitos',
-          keyboardType: TextInputType.number,
-          autofillHints: const [AutofillHints.postalCode],
-        ),
-        second: RegistrationTextField(
-          inlineLabel: true,
-          form: form,
-          field: RegistrationField.country,
-          label: 'País',
-          capitalization: TextCapitalization.words,
-          autofillHints: const [AutofillHints.countryName],
-        ),
+      const RegistrationHelp(
+        'Selecciona el país, después el estado y el municipio o alcaldía.',
       ),
     ],
   );

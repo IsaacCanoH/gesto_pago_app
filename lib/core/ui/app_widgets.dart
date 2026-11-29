@@ -1,4 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import 'desktop/desktop_icons.dart';
+import 'app_backdrop.dart';
 
 import '../../app/theme.dart';
 
@@ -7,16 +11,18 @@ class PageBody extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: SingleChildScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+  Widget build(BuildContext context) => AppBackdrop(
+    child: SafeArea(
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
           ),
         ),
       ),
@@ -36,7 +42,7 @@ class PageHeading extends StatelessWidget {
       Text(
         title,
         style: Theme.of(context).textTheme.headlineMedium
-            ?.copyWith(fontWeight: FontWeight.w800),
+            ?.copyWith(fontWeight: FontWeight.w500),
       ),
       if (subtitle != null) ...[
         const SizedBox(height: 6),
@@ -52,23 +58,20 @@ class BrandMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Container(
-        width: 42,
-        height: 42,
-        decoration: BoxDecoration(
-          color: brand,
-          borderRadius: BorderRadius.circular(13),
-        ),
-        child: const Icon(
-          Icons.account_balance_wallet_outlined,
-          color: Colors.white,
-        ),
+      const DesktopIcon(
+        Icons.account_balance_wallet_outlined,
+        size: 44,
+        color: ink,
       ),
       const SizedBox(width: 12),
       const Flexible(
         child: Text(
           'Gesto Pago',
-          style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            color: ink,
+            fontSize: 22,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
     ],
@@ -87,10 +90,13 @@ class FieldError extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline, size: 18, color: danger),
+          const DesktopIcon(Icons.error_outline, size: 18, color: danger),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(message, style: const TextStyle(color: danger)),
+            child: Text(
+              message,
+              style: TextStyle(color: danger, fontSize: 13, height: 1.45),
+            ),
           ),
         ],
       ),
@@ -106,7 +112,7 @@ class Surface extends StatelessWidget {
   Widget build(BuildContext context) => Material(
     color: Colors.white,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(kIsWeb ? 4 : 6),
       side: const BorderSide(color: line),
     ),
     clipBehavior: Clip.antiAlias,
@@ -163,7 +169,7 @@ class ProductMark extends StatelessWidget {
       color: const Color(0xFFEEE6F7),
       borderRadius: BorderRadius.circular(12),
     ),
-    child: Icon(
+    child: DesktopIcon(
       fixed ? Icons.smartphone_outlined : Icons.receipt_long_outlined,
       color: action,
     ),

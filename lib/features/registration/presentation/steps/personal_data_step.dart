@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/ui/desktop/desktop_icons.dart';
+
 import '../../domain/validation/registration_validator.dart';
 import '../controllers/registration_form_controller.dart';
 import '../widgets/registration_fields.dart';
@@ -32,6 +34,11 @@ class PersonalDataStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RegistrationFieldList(
+    desktopGroups: const [
+      [0, 1],
+      [2, 3],
+      [4],
+    ],
     children: [
       RegistrationTextField(
         inlineLabel: true,
@@ -82,7 +89,10 @@ class PersonalDataStep extends StatelessWidget {
               hint: 'DD/MM/AAAA',
               readOnly: true,
               onTap: () => _pickBirthDate(context),
-              suffix: const Icon(Icons.calendar_today_outlined, size: 20),
+              suffix: const DesktopIcon(
+                Icons.calendar_today_outlined,
+                size: 20,
+              ),
             ),
             second: RegistrationSelect(
               inlineLabel: true,

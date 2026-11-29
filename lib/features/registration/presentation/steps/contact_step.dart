@@ -10,12 +10,16 @@ class ContactStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RegistrationFieldList(
+    desktopGroups: const [
+      [0],
+      [1, 2],
+    ],
     children: [
       RegistrationTextField(
         form: form,
         field: RegistrationField.email,
         label: 'Correo electrónico',
-        hint: 'tu.correo@example.com',
+        hint: 'tu.correo@gmail.com',
         keyboardType: TextInputType.emailAddress,
         icon: Icons.mail_outline_rounded,
         autofillHints: const [AutofillHints.email],

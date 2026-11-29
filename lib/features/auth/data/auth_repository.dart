@@ -1,16 +1,20 @@
+import 'package:flutter/foundation.dart';
+
 import '../../../core/network/api_client.dart';
+import 'models/session_conflict.dart';
 import 'models/auth_challenge.dart';
 import 'models/auth_session.dart';
 
 class AuthRepository {
-  const AuthRepository(this.client);
+  const AuthRepository(this.client, {this.useAuthenticator = false});
   final ApiClient client;
+  final bool useAuthenticator;
 
   Future<AuthChallenge> signIn(String email, String password) async {
-    final response = await client.post('auth/login', {
-      'correo': email,
-      'contrasena': password,
-    });
+    final response = await client.post(
+      useAuthenticator ? 'auth/totp/login' : 'auth/login',
+      {'correo': email, 'contrasena': password},
+    );
     return _readChallenge(response);
   }
 
@@ -22,10 +26,47 @@ class AuthRepository {
   }
 
   Future<AuthSession> verify(String id, String code) async {
-    final response = await client.post('auth/2fa/verificar', {
-      'idVerificacion': id,
-      'codigo': code,
+    try {
+      final response = await client.post('auth/2fa/verificar', {
+        'idVerificacion': id,
+        'codigo': code,
+        'plataforma': kIsWeb ? 'WEB' : 'MOVIL',
+      });
+      return _readSession(response);
+    } on ApiException catch (failure) {
+      if (failure.statusCode != 409) rethrow;
+      try {
+        throw SessionConflict.fromJson(failure.details);
+      } on FormatException {
+        throw const ApiException(
+          'No pudimos leer la confirmación de sesión. Inicia sesión de nuevo.',
+        );
+      }
+    }
+  }
+
+  Future<AuthSession> replaceSession(String confirmation) async {
+    final response = await client.post('auth/sesion/reemplazar', {
+      'confirmacion': confirmation,
     });
+    return _readSession(response);
+  }
+
+  Future<void> cancelReplacement(String confirmation) async {
+    await client.post('auth/sesion/cancelar-reemplazo', {
+      'confirmacion': confirmation,
+    });
+  }
+
+  Future<void> checkSession(String token) async {
+    final response = await client.get('auth/sesion', token: token);
+    final data = response['datos'];
+    if (response['codigo'] != 0 || data is! Map || data['activa'] != true) {
+      throw const ApiException('No pudimos verificar la sesión.');
+    }
+  }
+
+  AuthSession _readSession(Map<String, dynamic> response) {
     try {
       return AuthSession.fromJson(response['datos']);
     } on FormatException {
@@ -35,7 +76,7 @@ class AuthRepository {
 
   Future<AuthSession> refresh(String refreshToken) async {
     final response = await client.post('auth/refresh', {
-      'refreshToken': refreshToken,
+      if (!kIsWeb) 'refreshToken': refreshToken,
     });
     try {
       return AuthSession.fromJson(response['datos']);

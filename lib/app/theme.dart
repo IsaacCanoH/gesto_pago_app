@@ -18,41 +18,97 @@ ThemeData gestoPagoTheme() {
   );
   final base = ThemeData(useMaterial3: true, colorScheme: scheme);
   final border = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: line),
+    borderRadius: BorderRadius.circular(6),
+    borderSide: const BorderSide(color: Color(0xFFD4D0DB)),
   );
   return base.copyWith(
-    scaffoldBackgroundColor: canvas,
+    scaffoldBackgroundColor: const Color(0xFFF4F3F6),
     textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
     appBarTheme: const AppBarTheme(
-      backgroundColor: canvas,
+      backgroundColor: Colors.white,
       foregroundColor: ink,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
+      scrolledUnderElevation: 0,
+      titleTextStyle: TextStyle(
+        color: ink,
+        fontSize: 20,
+        fontWeight: FontWeight.w500,
+      ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
       border: border,
       enabledBorder: border,
+      disabledBorder: border,
       focusedBorder: border.copyWith(
-        borderSide: const BorderSide(color: action, width: 2),
+        borderSide: const BorderSide(color: action, width: 1.5),
       ),
-      labelStyle: const TextStyle(color: muted),
+      errorBorder: border.copyWith(borderSide: const BorderSide(color: danger)),
+      focusedErrorBorder: border.copyWith(
+        borderSide: const BorderSide(color: danger, width: 1.5),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+      errorMaxLines: 4,
+      labelStyle: const TextStyle(color: muted, fontSize: 14),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: base.textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-          fontSize: 16,
-        ),
+        minimumSize: const Size(0, 50),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 46),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        side: const BorderSide(color: line),
+        textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(splashFactory: NoSplash.splashFactory)
+          .copyWith(
+            overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+            foregroundColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.disabled)) {
+                return muted.withValues(alpha: .6);
+              }
+              return states.contains(WidgetState.pressed) ||
+                      states.contains(WidgetState.focused) ||
+                      states.contains(WidgetState.hovered)
+                  ? const Color(0xFF7955AC)
+                  : action;
+            }),
+            textStyle: const WidgetStatePropertyAll(
+              TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+            ),
+          ),
+    ),
+    chipTheme: base.chipTheme.copyWith(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      side: const BorderSide(color: line),
+      selectedColor: const Color(0xFFEDE4F7),
+      labelStyle: const TextStyle(
+        color: ink,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
       ),
     ),
     dividerTheme: const DividerThemeData(color: line, thickness: 1, space: 1),
-    navigationBarTheme: const NavigationBarThemeData(
+    navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
-      indicatorColor: Color(0xFFEDE4F7),
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: const Color(0xFFEDE4F7),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          color: states.contains(WidgetState.selected) ? action : muted,
+        ),
+      ),
     ),
   );
 }

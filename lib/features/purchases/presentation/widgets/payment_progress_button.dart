@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme.dart';
@@ -23,7 +24,7 @@ class PaymentProgressButton extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(kIsWeb ? 4 : 6),
         child: SizedBox(
           height: 52,
           child: Stack(

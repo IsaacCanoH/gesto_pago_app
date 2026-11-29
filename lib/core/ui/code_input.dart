@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -15,6 +16,7 @@ class CodeInput extends StatelessWidget {
     this.autofillHints,
     this.onChanged,
     this.onSubmitted,
+    this.inputFormatters,
   });
   final TextEditingController controller;
   final String label;
@@ -25,6 +27,7 @@ class CodeInput extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -44,7 +47,7 @@ class CodeInput extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(kIsWeb ? 4 : 6),
                         border: Border.all(
                           color: hasError
                               ? danger
@@ -84,10 +87,12 @@ class CodeInput extends StatelessWidget {
             onChanged: onChanged,
             onSubmitted: onSubmitted,
             keyboardType: TextInputType.number,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(6),
-            ],
+            inputFormatters:
+                inputFormatters ??
+                [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(6),
+                ],
             style: const TextStyle(color: Colors.transparent),
             cursorColor: Colors.transparent,
             decoration: const InputDecoration(

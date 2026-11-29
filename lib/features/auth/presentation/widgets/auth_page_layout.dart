@@ -1,3 +1,8 @@
+import 'package:flutter/foundation.dart';
+
+import 'desktop/auth_desktop_layout.dart';
+import '../../../../core/ui/desktop/desktop_widgets.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -27,8 +32,22 @@ class AuthPageLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) {
+      return AuthDesktopLayout(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (appBar != null)
+              Align(alignment: Alignment.centerLeft, child: BackButton()),
+            DesktopHeading(title, subtitle: subtitle),
+            const SizedBox(height: 32),
+            child,
+          ],
+        ),
+      );
+    }
     final content = SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: Column(
@@ -40,7 +59,7 @@ class AuthPageLayout extends StatelessWidget {
               title,
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                 color: const Color(0xFF3F2A67),
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(height: 8),
@@ -59,7 +78,7 @@ class AuthPageLayout extends StatelessWidget {
     return Scaffold(
       appBar: appBar,
       extendBodyBehindAppBar: appBar != null,
-      backgroundColor: const Color(0xFFF9F8FC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           const _DecorativeBackground(),
@@ -87,30 +106,14 @@ class _BrandMark extends StatelessWidget {
   const _BrandMark();
 
   @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        width: 54,
-        height: 54,
-        decoration: BoxDecoration(
-          color: AuthPageLayout._primaryPurple,
-          borderRadius: BorderRadius.circular(17),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x448764C1),
-              blurRadius: 16,
-              offset: Offset(0, 8),
-            ),
-          ],
-        ),
-        child: const Icon(
-          Icons.account_balance_wallet_rounded,
-          color: Colors.white,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const Align(
+    alignment: Alignment.centerLeft,
+    child: DesktopIcon(
+      Icons.account_balance_wallet_outlined,
+      size: 54,
+      color: Color(0xFF3F2A67),
+    ),
+  );
 }
 
 class _DecorativeBackground extends StatelessWidget {

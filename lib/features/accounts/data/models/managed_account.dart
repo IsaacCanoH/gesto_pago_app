@@ -38,15 +38,6 @@ class ManagedAccount {
   final String status;
 
   bool get isActive => status == 'ACTIVA';
-  bool get canDeactivate => isActive && balance == 0;
-
-  ManagedAccount asInactive() => ManagedAccount(
-    id: id,
-    lastFour: lastFour,
-    balance: balance,
-    status: 'INACTIVA',
-  );
-
   String get label =>
       lastFour == null ? 'Cuenta de cargo' : 'Cuenta •••• $lastFour';
   String get money => '\$${balance.toStringAsFixed(2)} MXN';

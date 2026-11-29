@@ -1,8 +1,15 @@
+import '../../../../core/ui/desktop/desktop_icons.dart';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
+import 'desktop/history_desktop_view.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../core/formatting/payment_date.dart';
 import '../../../../core/ui/app_widgets.dart';
+import '../../../../core/ui/service_image.dart';
+import '../../../../core/ui/status_badge.dart';
 import '../../../purchases/data/models/purchase_result.dart';
 import '../../../purchases/data/purchases_repository.dart';
 import '../../data/history_repository.dart';
@@ -46,7 +53,7 @@ class _HistoryPageState extends State<HistoryPage> {
     children: [
       IconButton(
         tooltip: 'Página anterior',
-        icon: const Icon(Icons.chevron_left),
+        icon: const DesktopIcon(Icons.chevron_left),
         onPressed: model.canChangePage && model.page > 0
             ? () => model.load(model.page - 1)
             : null,
@@ -54,7 +61,7 @@ class _HistoryPageState extends State<HistoryPage> {
       Flexible(child: Text('Página ${model.page + 1} de ${model.totalPages}')),
       IconButton(
         tooltip: 'Página siguiente',
-        icon: const Icon(Icons.chevron_right),
+        icon: const DesktopIcon(Icons.chevron_right),
         onPressed: model.canChangePage && model.page + 1 < model.totalPages
             ? () => model.load(model.page + 1)
             : null,
@@ -68,6 +75,40 @@ class _HistoryPageState extends State<HistoryPage> {
     builder: (context, child) {
       final error = model.error;
       final expired = error?.statusCode == 401;
+      if (kIsWeb) {
+        return HistoryDesktopView(
+          model: model,
+          pagination: _pagination(),
+          onDetail: (transaction) => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => TransactionDetailPage(
+                transaction: transaction,
+                consultPurchase: widget.consultPurchase,
+              ),
+            ),
+          ),
+          status: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (model.loading)
+                const LinearProgressIndicator(
+                  semanticsLabel: 'Cargando historial',
+                ),
+              if (error != null) ...[
+                FieldError(error.message),
+                TextButton(
+                  onPressed: expired ? widget.onSessionExpired : model.retry,
+                  child: Text(
+                    expired ? 'Volver a iniciar sesión' : 'Reintentar',
+                  ),
+                ),
+              ],
+              if (model.transactions.isEmpty && !model.loading && error == null)
+                const DesktopHistoryEmpty(),
+            ],
+          ),
+        );
+      }
       return PageBody(
         children: [
           const PageHeading('Historial de pagos'),
@@ -142,7 +183,7 @@ class _HistoryEntry extends StatelessWidget {
     final color = switch (status) {
       PurchaseStatus.successful => success,
       PurchaseStatus.rejected => danger,
-      PurchaseStatus.pending => action,
+      PurchaseStatus.pending => const Color(0xFF805300),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,37 +193,33 @@ class _HistoryEntry extends StatelessWidget {
             horizontal: 16,
             vertical: 6,
           ),
-          leading: switch (transaction.type) {
-            1 => const ProductMark(fixed: true),
-            2 => const ProductMark(fixed: false),
-            _ => const SizedBox.square(
-              dimension: 44,
-              child: Icon(Icons.payments_outlined, color: action),
-            ),
-          },
+          leading: ServiceImage(name: transaction.product, size: 44),
           title: Text(
             transaction.product,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(fontWeight: FontWeight.w500),
           ),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(formatPaymentDate(transaction.createdAt)),
-              Text('UPC ${transaction.upc}'),
+              const SizedBox(height: 5),
+              Text(
+                formatPaymentDate(transaction.createdAt),
+                style: const TextStyle(fontSize: 12, color: muted),
+              ),
+              Text(
+                'UPC ${transaction.upc}',
+                style: const TextStyle(fontSize: 12, color: muted),
+              ),
+              const SizedBox(height: 8),
               Text(
                 '${transaction.money} MXN',
-                style: const TextStyle(color: ink, fontWeight: FontWeight.w700),
+                style: const TextStyle(color: ink, fontWeight: FontWeight.w500),
               ),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  transaction.statusLabel,
-                  style: TextStyle(color: color, fontWeight: FontWeight.w700),
-                ),
-              ),
+              const SizedBox(height: 8),
+              StatusBadge(label: transaction.statusLabel, color: color),
             ],
           ),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const DesktopIcon(Icons.chevron_right),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => TransactionDetailPage(
@@ -205,7 +242,7 @@ class _HistoryEntry extends StatelessWidget {
                           dimension: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.refresh),
+                      : const DesktopIcon(Icons.refresh),
                   label: Text(consulting ? 'Consultando…' : 'Consultar estado'),
                 ),
                 if (error case final message?) FieldError(message),
@@ -215,4 +252,16 @@ class _HistoryEntry extends StatelessWidget {
       ],
     );
   }
+}
+
+class DesktopHistoryEmpty extends StatelessWidget {
+  const DesktopHistoryEmpty({super.key});
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.all(28),
+    child: Text(
+      'Todavía no tienes pagos en tu historial.',
+      style: TextStyle(color: muted),
+    ),
+  );
 }

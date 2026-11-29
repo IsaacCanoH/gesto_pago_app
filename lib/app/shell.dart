@@ -1,3 +1,9 @@
+import '../core/ui/desktop/desktop_icons.dart';
+
+import 'package:flutter/foundation.dart';
+
+import 'desktop/desktop_shell.dart';
+
 import 'package:flutter/material.dart';
 
 import '../core/ui/app_widgets.dart';
@@ -23,6 +29,8 @@ class AppShell extends StatefulWidget {
     required this.onLogout,
     this.closingSession = false,
     this.logoutError,
+    this.desktopTab,
+    this.customerName,
   });
 
   final CatalogRepository catalogRepository;
@@ -34,6 +42,8 @@ class AppShell extends StatefulWidget {
   final Future<void> Function() onLogout;
   final bool closingSession;
   final String? logoutError;
+  final ValueNotifier<int>? desktopTab;
+  final String? customerName;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -44,134 +54,190 @@ class _AppShellState extends State<AppShell> {
 
   void _selectTab(int tab) => setState(() => _tab = tab);
 
-  @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: _tab == 0,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop && _tab != 0) _selectTab(0);
-    },
-    child: Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: const BrandMark(),
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Cerrar sesión',
-            icon: widget.closingSession
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      semanticsLabel: 'Cerrando sesión',
-                    ),
-                  )
-                : const Icon(Icons.logout),
-            onPressed: widget.closingSession ? null : widget.onLogout,
-          ),
-        ],
+  Widget _webBody(int tab) => KeyedSubtree(
+    key: ValueKey(tab),
+    child: switch (tab) {
+      1 => HistoryPage(
+        repository: widget.historyRepository,
+        token: widget.token,
+        consultPurchase: (upc) =>
+            widget.purchasesRepository.consult(widget.token, upc),
+        onSessionExpired: widget.onExit,
       ),
-      body: Column(
-        children: [
-          if (widget.logoutError case final error?)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: FieldError(error),
-                ),
-              ),
+      2 => AccountsPage(
+        repository: widget.accountsRepository,
+        token: widget.token,
+        onSessionExpired: widget.onExit,
+      ),
+      _ => CatalogPage(
+        repository: widget.catalogRepository,
+        customerName: widget.customerName,
+        token: widget.token,
+        onSessionExpired: widget.onExit,
+        onProductSelected: (product) => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ProductDetailPage(
+              product: product,
+              loadAccounts: () =>
+                  widget.purchasesRepository.loadAccounts(widget.token),
+              consultPurchase: (upc) =>
+                  widget.purchasesRepository.consult(widget.token, upc),
+              submitPurchase: (request) =>
+                  widget.purchasesRepository.submit(widget.token, request),
             ),
-          Expanded(
-            child: AbsorbPointer(
-              absorbing: widget.closingSession,
-              child: IndexedStack(
-                index: _tab,
-                children: [
-                  CatalogPage(
-                    repository: widget.catalogRepository,
-                    token: widget.token,
-                    onSessionExpired: widget.onExit,
-                    onProductSelected: (product) => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ProductDetailPage(
-                          product: product,
-                          loadAccounts: () => widget.purchasesRepository
-                              .loadAccounts(widget.token),
-                          consultPurchase: (upc) => widget.purchasesRepository
-                              .consult(widget.token, upc),
-                          submitPurchase: (request) => widget
-                              .purchasesRepository
-                              .submit(widget.token, request),
-                        ),
+          ),
+        ),
+      ),
+    },
+  );
+  @override
+  Widget build(BuildContext context) => kIsWeb
+      ? ValueListenableBuilder<int>(
+          valueListenable: widget.desktopTab!,
+          builder: (context, tab, _) => DesktopShell(
+            title: const ["Catálogo", "Historial", "Mis cuentas"][tab],
+            selected: tab,
+            child: _webBody(tab),
+          ),
+        )
+      : PopScope(
+          canPop: _tab == 0,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && _tab != 0) _selectTab(0);
+          },
+          child: Scaffold(
+            appBar: AppBar(
+              automaticallyImplyLeading: false,
+              toolbarHeight: 64,
+              title: const BrandMark(),
+              bottom: const PreferredSize(
+                preferredSize: Size.fromHeight(1),
+                child: Divider(),
+              ),
+              actions: [
+                IconButton(
+                  tooltip: 'Cerrar sesión',
+                  icon: widget.closingSession
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            semanticsLabel: 'Cerrando sesión',
+                          ),
+                        )
+                      : const DesktopIcon(Icons.logout),
+                  onPressed: widget.closingSession ? null : widget.onLogout,
+                ),
+              ],
+            ),
+            body: Column(
+              children: [
+                if (widget.logoutError case final error?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: FieldError(error),
                       ),
                     ),
                   ),
-                  if (_tab == 1)
-                    HistoryPage(
-                      repository: widget.historyRepository,
-                      token: widget.token,
-                      consultPurchase: (upc) =>
-                          widget.purchasesRepository.consult(widget.token, upc),
-                      onSessionExpired: widget.onExit,
-                    )
-                  else
-                    const SizedBox.shrink(),
-                  if (_tab == 2)
-                    AccountsPage(
-                      repository: widget.accountsRepository,
-                      token: widget.token,
-                      onSessionExpired: widget.onExit,
-                    )
-                  else
-                    const SizedBox.shrink(),
+                Expanded(
+                  child: AbsorbPointer(
+                    absorbing: widget.closingSession,
+                    child: IndexedStack(
+                      index: _tab,
+                      children: [
+                        CatalogPage(
+                          repository: widget.catalogRepository,
+                          customerName: widget.customerName,
+                          token: widget.token,
+                          onSessionExpired: widget.onExit,
+                          onProductSelected: (product) =>
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => ProductDetailPage(
+                                    product: product,
+                                    loadAccounts: () => widget
+                                        .purchasesRepository
+                                        .loadAccounts(widget.token),
+                                    consultPurchase: (upc) => widget
+                                        .purchasesRepository
+                                        .consult(widget.token, upc),
+                                    submitPurchase: (request) => widget
+                                        .purchasesRepository
+                                        .submit(widget.token, request),
+                                  ),
+                                ),
+                              ),
+                        ),
+                        if (_tab == 1)
+                          HistoryPage(
+                            repository: widget.historyRepository,
+                            token: widget.token,
+                            consultPurchase: (upc) => widget.purchasesRepository
+                                .consult(widget.token, upc),
+                            onSessionExpired: widget.onExit,
+                          )
+                        else
+                          const SizedBox.shrink(),
+                        if (_tab == 2)
+                          AccountsPage(
+                            repository: widget.accountsRepository,
+                            token: widget.token,
+                            onSessionExpired: widget.onExit,
+                          )
+                        else
+                          const SizedBox.shrink(),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            bottomNavigationBar: DecoratedBox(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: line)),
+              ),
+              child: NavigationBar(
+                selectedIndex: _tab,
+                onDestinationSelected: _selectTab,
+                backgroundColor: Colors.white,
+                surfaceTintColor: Colors.transparent,
+                indicatorColor: const Color(0xFFEDE4F7),
+                height: 64,
+                destinations: const [
+                  NavigationDestination(
+                    icon: DesktopIcon(Icons.storefront_outlined, color: muted),
+                    selectedIcon: DesktopIcon(
+                      Icons.storefront_outlined,
+                      color: action,
+                    ),
+                    label: 'Catálogo',
+                  ),
+                  NavigationDestination(
+                    icon: DesktopIcon(Icons.schedule_outlined, color: muted),
+                    selectedIcon: DesktopIcon(
+                      Icons.schedule_outlined,
+                      color: action,
+                    ),
+                    label: 'Historial',
+                  ),
+                  NavigationDestination(
+                    icon: DesktopIcon(
+                      Icons.account_balance_wallet_outlined,
+                      color: muted,
+                    ),
+                    selectedIcon: DesktopIcon(
+                      Icons.account_balance_wallet_outlined,
+                      color: action,
+                    ),
+                    label: 'Mis cuentas',
+                  ),
                 ],
               ),
             ),
           ),
-        ],
-      ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: canvas,
-          border: Border(top: BorderSide(color: line)),
-        ),
-        child: NavigationBar(
-          selectedIndex: _tab,
-          onDestinationSelected: _selectTab,
-          backgroundColor: canvas,
-          surfaceTintColor: Colors.transparent,
-          indicatorColor: action,
-          height: 64,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.storefront_outlined, color: muted),
-              selectedIcon: Icon(
-                Icons.storefront_outlined,
-                color: Colors.white,
-              ),
-              label: 'Catálogo',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.schedule_outlined, color: muted),
-              selectedIcon: Icon(Icons.schedule_outlined, color: Colors.white),
-              label: 'Historial',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.account_balance_wallet_outlined, color: muted),
-              selectedIcon: Icon(
-                Icons.account_balance_wallet_outlined,
-                color: Colors.white,
-              ),
-              label: 'Mis cuentas',
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
+        );
 }

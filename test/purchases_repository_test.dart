@@ -34,6 +34,9 @@ void main() {
             'estatus': 'EXITOSO',
             'upc': 'P12345678901234',
             'numeroAutorizacion': 'A2026',
+            'mensajeProveedor': 'Mensaje exacto del proveedor.',
+            'detalleComunicacion': 'Información de la aplicación.',
+            'codigoHttpProveedor': 403,
             'fechaResolucion': '2026-11-15T20:30:00Z',
           }),
         );
@@ -61,6 +64,10 @@ void main() {
       expect(body, {'upc': 'P12345678901234', 'ocultarNumeroCuenta': true});
       expect(result.status, PurchaseStatus.successful);
       expect(result.authorization, 'A2026');
+      expect(result.providerMessage, 'Mensaje exacto del proveedor.');
+      expect(result.communicationDetail, 'Información de la aplicación.');
+      expect(result.providerHttpStatus, 403);
+      expect(result.hasIssue, isFalse);
       expect(result.resolvedAt, DateTime.utc(2026, 11, 15, 20, 30));
     },
   );

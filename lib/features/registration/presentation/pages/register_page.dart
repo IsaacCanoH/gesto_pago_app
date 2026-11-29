@@ -1,7 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
+import '../widgets/desktop/registration_desktop_layout.dart';
 
 import '../../../../core/ui/app_widgets.dart';
 import '../../data/registration_repository.dart';
+import '../../data/registration_catalog_repository.dart';
+import '../controllers/registration_catalogs_controller.dart';
 import '../controllers/registration_form_controller.dart';
 import '../models/registration_step.dart';
 import '../steps/address_step.dart';
@@ -28,7 +35,18 @@ class _RegisterPageState extends State<RegisterPage> {
   final _form = RegistrationFormController();
   final _scroll = ScrollController();
   late final _model = RegistrationViewModel(widget.repository);
-  late final _changes = Listenable.merge([_form, _model]);
+  late final _catalogs = RegistrationCatalogsController(
+    RegistrationCatalogRepository(widget.repository.client),
+    onSelected: _form.selectCatalog,
+  );
+  late final _changes = Listenable.merge([_form, _model, _catalogs]);
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_catalogs.initialize());
+  }
+
   RegistrationStep _step = RegistrationStep.personal;
   bool _editing = false;
 
@@ -116,16 +134,66 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
+  void _exitToLogin() {
+    if (_model.busy) return;
+    _editing = false;
+    _showStep(RegistrationStep.personal);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).pop();
+    });
+  }
+
   void _signIn() =>
       Navigator.of(context).pop<String>(_form.text(RegistrationField.email));
 
   @override
   void dispose() {
+    _catalogs.dispose();
     _form.dispose();
     _model.dispose();
     _scroll.dispose();
     super.dispose();
   }
+
+  Widget _footer(bool reviewing) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      FilledButton(
+        onPressed: _model.busy
+            ? null
+            : reviewing
+            ? _submit
+            : _continue,
+        child: _model.busy
+            ? const _RegistrationProgressLabel()
+            : Text(
+                reviewing
+                    ? 'Crear mi cuenta'
+                    : _editing
+                    ? 'Volver al resumen'
+                    : 'Continuar',
+              ),
+      ),
+      if (_model.failure?.uncertain ?? false)
+        TextButton(
+          onPressed: _signIn,
+          child: const Text('Ir a iniciar sesión'),
+        ),
+    ],
+  );
+  Widget _stepFields() => switch (_step) {
+    RegistrationStep.personal => PersonalDataStep(form: _form),
+    RegistrationStep.identity => IdentityStep(form: _form, catalogs: _catalogs),
+    RegistrationStep.contact => ContactStep(form: _form),
+    RegistrationStep.address => AddressStep(form: _form, catalogs: _catalogs),
+    RegistrationStep.employment => EmploymentStep(
+      form: _form,
+      catalogs: _catalogs,
+    ),
+    RegistrationStep.security => SecurityStep(form: _form),
+    RegistrationStep.review => ReviewStep(form: _form, onEdit: _edit),
+  };
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -139,6 +207,39 @@ class _RegisterPageState extends State<RegisterPage> {
         );
       }
       final reviewing = _step == RegistrationStep.review;
+      if (kIsWeb) {
+        return PopScope(
+          canPop:
+              !_model.busy && _step == RegistrationStep.personal && !_editing,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop) _back();
+          },
+          child: RegistrationDesktopLayout(
+            step: _step,
+            footer: _footer(reviewing),
+            onBack: _back,
+            onSignIn: _exitToLogin,
+            busy: _model.busy,
+            scroll: _scroll,
+            child: AbsorbPointer(
+              absorbing: _model.busy,
+              child: ExcludeFocus(
+                excluding: _model.busy,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_model.failure case final failure?) ...[
+                      FieldError(failure.message),
+                      const SizedBox(height: 20),
+                    ],
+                    _stepFields(),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      }
       return PopScope(
         canPop: !_model.busy && _step == RegistrationStep.personal && !_editing,
         onPopInvokedWithResult: (didPop, result) {
@@ -148,33 +249,7 @@ class _RegisterPageState extends State<RegisterPage> {
           onBack: _back,
           canGoBack: !_model.busy,
           scrollController: _scroll,
-          footer: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FilledButton(
-                onPressed: _model.busy
-                    ? null
-                    : reviewing
-                    ? _submit
-                    : _continue,
-                child: _model.busy
-                    ? const _RegistrationProgressLabel()
-                    : Text(
-                        reviewing
-                            ? 'Crear mi cuenta'
-                            : _editing
-                            ? 'Volver al resumen'
-                            : 'Continuar',
-                      ),
-              ),
-              if (_model.failure?.uncertain ?? false)
-                TextButton(
-                  onPressed: _signIn,
-                  child: const Text('Ir a iniciar sesión'),
-                ),
-            ],
-          ),
+          footer: _footer(reviewing),
           child: ExcludeFocus(
             excluding: _model.busy,
             child: AbsorbPointer(
@@ -206,22 +281,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         currentChild ?? const SizedBox.shrink(),
                     child: KeyedSubtree(
                       key: ValueKey(_step),
-                      child: switch (_step) {
-                        RegistrationStep.personal => PersonalDataStep(
-                          form: _form,
-                        ),
-                        RegistrationStep.identity => IdentityStep(form: _form),
-                        RegistrationStep.contact => ContactStep(form: _form),
-                        RegistrationStep.address => AddressStep(form: _form),
-                        RegistrationStep.employment => EmploymentStep(
-                          form: _form,
-                        ),
-                        RegistrationStep.security => SecurityStep(form: _form),
-                        RegistrationStep.review => ReviewStep(
-                          form: _form,
-                          onEdit: _edit,
-                        ),
-                      },
+                      child: _stepFields(),
                     ),
                   ),
                 ],
