@@ -26,9 +26,13 @@ class RegistrationDesktopLayout extends StatelessWidget {
     builder: (context, constraints) {
       final wide = constraints.maxWidth >= 1000;
       return Scaffold(
+        resizeToAvoidBottomInset: false,
         body: DesktopBackdrop(
           topInset: 72,
           child: SafeArea(
+            minimum: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

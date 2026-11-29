@@ -199,63 +199,61 @@ void main() {
     }
   });
 
-  test(
-    'exige entre 8 y 64 caracteres y confirma contraseña y PIN sin recortarlos',
-    () {
-      const boundary = 'Ábcd12!A';
+  test('exige exactamente 8 caracteres y confirma contraseña y PIN sin recortarlos', () {
+    const boundary = 'Ábcd12!A';
+    expect(
+      validator.validate(RegistrationField.password, {
+        ...validRegistration(),
+        RegistrationField.password: boundary,
+      }),
+      isNull,
+    );
+    expect(
+      validator.validate(RegistrationField.password, {
+        ...validRegistration(),
+        RegistrationField.password: '${'A' * 65}a1!',
+      }),
+      isNotNull,
+    );
+    for (final password in [
+      'Corta1!',
+      'Abcd12!A9',
+      'sindigitos!',
+      'SINSIMBOLO1',
+      'SinSimbolo1',
+      'SinNumero!',
+    ]) {
       expect(
         validator.validate(RegistrationField.password, {
           ...validRegistration(),
-          RegistrationField.password: boundary,
-        }),
-        isNull,
-      );
-      expect(
-        validator.validate(RegistrationField.password, {
-          ...validRegistration(),
-          RegistrationField.password: '${'A' * 65}a1!',
+          RegistrationField.password: password,
         }),
         isNotNull,
+        reason: password,
       );
-      for (final password in [
-        'Corta1!',
-        'sindigitos!',
-        'SINSIMBOLO1',
-        'SinSimbolo1',
-        'SinNumero!',
-      ]) {
-        expect(
-          validator.validate(RegistrationField.password, {
-            ...validRegistration(),
-            RegistrationField.password: password,
-          }),
-          isNotNull,
-          reason: password,
-        );
-      }
-      expect(
-        validator.validate(RegistrationField.passwordConfirmation, {
-          ...validRegistration(),
-          RegistrationField.passwordConfirmation: 'Abcd1! A',
-        }),
-        'Las contraseñas no coinciden.',
-      );
-      expect(
-        validator.validate(RegistrationField.pinConfirmation, {
-          ...validRegistration(),
-          RegistrationField.pinConfirmation: '123456',
-        }),
-        'Los PIN no coinciden.',
-      );
-      expect(
-        validator.validate(RegistrationField.pin, {
-          ...validRegistration(),
-          RegistrationField.pin: '01234a',
-        }),
-        isNotNull,
-      );
-    },
-  );
+    }
+    expect(
+      validator.validate(RegistrationField.passwordConfirmation, {
+        ...validRegistration(),
+        RegistrationField.passwordConfirmation: 'Abcd1! A',
+      }),
+      'Las contraseñas no coinciden.',
+    );
+    expect(
+      validator.validate(RegistrationField.pinConfirmation, {
+        ...validRegistration(),
+        RegistrationField.pinConfirmation: '123456',
+      }),
+      'Los PIN no coinciden.',
+    );
+    expect(
+      validator.validate(RegistrationField.pin, {
+        ...validRegistration(),
+        RegistrationField.pin: '01234a',
+      }),
+      isNotNull,
+    );
+  });
 
   test('mapea el contrato sin confirmaciones y conserva una instantánea de los datos', () {
     final values = validRegistration()

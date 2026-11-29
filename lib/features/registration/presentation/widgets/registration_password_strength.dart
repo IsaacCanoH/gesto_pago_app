@@ -90,7 +90,7 @@ class _Requirement extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = switch (requirement) {
-      PasswordRequirement.length => 'De 8 a 64 caracteres',
+      PasswordRequirement.length => 'Exactamente 8 caracteres',
       PasswordRequirement.uppercase => 'Una mayúscula',
       PasswordRequirement.lowercase => 'Una minúscula',
       PasswordRequirement.number => 'Un número',

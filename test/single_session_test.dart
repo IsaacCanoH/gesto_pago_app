@@ -147,6 +147,23 @@ void main() {
       );
       expect(find.text('Recargas y pagos de servicios'), findsNothing);
       expect(client.checks, 2);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('Sesión cerrada'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextFormField>(find.byType(TextFormField).first)
+            .controller!
+            .text,
+        'cliente@gmail.com',
+      );
+      await tester.tap(find.text('Entendido'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 30));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(
+        find.text('Tu sesión se cerró porque continuaste en otro dispositivo.'),
+        findsNothing,
+      );
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 
 import '../../../../app/theme.dart';
 import '../../../../core/ui/desktop/desktop_icons.dart';
@@ -41,13 +42,14 @@ class _RegistrationCatalogSelectState extends State<RegistrationCatalogSelect> {
     if (_menu.isOpen) {
       _menu.close();
     } else {
+      FocusManager.instance.primaryFocus?.unfocus();
       _search.clear();
       _menu.open();
-      _searchFocus.requestFocus();
     }
   }
 
   void _select(RegistrationCatalogOption option) {
+    _searchFocus.unfocus();
     _menu.close();
     unawaited(widget.catalogs.select(widget.field, option));
   }
@@ -95,6 +97,7 @@ class _RegistrationCatalogSelectState extends State<RegistrationCatalogSelect> {
             children: [
               MenuAnchor(
                 controller: _menu,
+                onClose: _searchFocus.unfocus,
                 childFocusNode: widget.form.focusNode(field),
                 consumeOutsideTap: true,
                 crossAxisUnconstrained: false,
@@ -263,71 +266,79 @@ class RegistrationCatalogOptions extends StatelessWidget {
       return SizedBox(
         width: width,
         height: _height(context, matches),
-        child: CustomScrollView(
-          primary: false,
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 64,
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: TextField(
-                    controller: search,
-                    focusNode: focusNode,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: (_) {
-                      if (matches.length == 1) onSelected(matches.single);
-                    },
-                    decoration: InputDecoration(
-                      labelText: 'Buscar ${label.toLowerCase()}',
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                      prefixIcon: const DesktopIcon(
-                        Icons.search_rounded,
-                        size: 20,
+        child: NotificationListener<UserScrollNotification>(
+          onNotification: (notification) {
+            if (notification.direction != ScrollDirection.idle) {
+              focusNode.unfocus();
+            }
+            return false;
+          },
+          child: CustomScrollView(
+            primary: false,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 64,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: TextField(
+                      controller: search,
+                      focusNode: focusNode,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: (_) {
+                        if (matches.length == 1) onSelected(matches.single);
+                      },
+                      decoration: InputDecoration(
+                        labelText: 'Buscar ${label.toLowerCase()}',
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        prefixIcon: const DesktopIcon(
+                          Icons.search_rounded,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            if (matches.isEmpty)
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text(
-                    'Sin coincidencias',
-                    style: TextStyle(color: muted),
+              if (matches.isEmpty)
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text(
+                      'Sin coincidencias',
+                      style: TextStyle(color: muted),
+                    ),
                   ),
-                ),
-              )
-            else
-              SliverList(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final option = matches[index];
-                  return MenuItemButton(
-                    onPressed: () => onSelected(option),
-                    style: MenuItemButton.styleFrom(
-                      visualDensity: VisualDensity.standard,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
+                )
+              else
+                SliverList(
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final option = matches[index];
+                    return MenuItemButton(
+                      onPressed: () => onSelected(option),
+                      style: MenuItemButton.styleFrom(
+                        visualDensity: VisualDensity.standard,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        minimumSize: const Size(0, 48),
                       ),
-                      minimumSize: const Size(0, 48),
-                    ),
-                    child: SizedBox(
-                      width: math.max(0, width - 32),
-                      child: Text(option.name, style: _optionStyle),
-                    ),
-                  );
-                }, childCount: matches.length),
-              ),
-          ],
+                      child: SizedBox(
+                        width: math.max(0, width - 32),
+                        child: Text(option.name, style: _optionStyle),
+                      ),
+                    );
+                  }, childCount: matches.length),
+                ),
+            ],
+          ),
         ),
       );
     },

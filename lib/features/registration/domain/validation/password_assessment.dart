@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 enum PasswordRequirement { length, uppercase, lowercase, number, symbol }
 
 class PasswordAssessment {
@@ -7,10 +5,7 @@ class PasswordAssessment {
     : isEmpty = value.isEmpty,
       hasValidFormat = !_lineBreak.hasMatch(value),
       requirements = Map.unmodifiable({
-        PasswordRequirement.length:
-            value.length >= 8 &&
-            value.length <= 64 &&
-            utf8.encode(value).length <= 72,
+        PasswordRequirement.length: value.length == 8,
         PasswordRequirement.uppercase: _upper.hasMatch(value),
         PasswordRequirement.lowercase: _lower.hasMatch(value),
         PasswordRequirement.number: _number.hasMatch(value),
@@ -34,7 +29,7 @@ class PasswordAssessment {
 
   String? get error {
     if (requirements[PasswordRequirement.length] != true) {
-      return 'Usa de 8 a 64 caracteres, hasta 72 bytes.';
+      return 'Usa exactamente 8 caracteres.';
     }
     if (!hasValidFormat) return 'La contraseña no admite saltos de línea.';
     if (!isValid) return 'Incluye mayúscula, minúscula, número y símbolo.';

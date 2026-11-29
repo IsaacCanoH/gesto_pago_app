@@ -11,6 +11,7 @@ class AuthDesktopLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: desktopCanvas,
+    resizeToAvoidBottomInset: false,
     body: LayoutBuilder(
       builder: (context, constraints) {
         final card = ConstrainedBox(
@@ -20,7 +21,12 @@ class AuthDesktopLayout extends StatelessWidget {
         if (constraints.maxWidth < 1000) {
           return DesktopBackdrop(
             child: SafeArea(
+              minimum: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
               child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.all(24),
                 child: Center(
                   child: Column(
@@ -102,10 +108,17 @@ class AuthDesktopLayout extends StatelessWidget {
             ),
             Expanded(
               child: DesktopBackdrop(
-                child: Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(44),
-                    child: card,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.viewInsetsOf(context).bottom,
+                  ),
+                  child: Center(
+                    child: SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.all(44),
+                      child: card,
+                    ),
                   ),
                 ),
               ),

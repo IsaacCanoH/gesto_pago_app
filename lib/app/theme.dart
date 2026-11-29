@@ -6,7 +6,8 @@ const action = Color(0xFF624092);
 const canvas = Color(0xFFF9F8FC);
 const muted = Color(0xFF665B74);
 const line = Color(0xFFE1D9EB);
-const danger = Color(0xFFAD253A);
+const danger = Color(0xFFB42318);
+const dangerSurface = Color(0xFFFFF4F2);
 const success = Color(0xFF246A47);
 
 ThemeData gestoPagoTheme() {

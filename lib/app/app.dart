@@ -176,6 +176,7 @@ class _GestoPagoAppState extends State<GestoPagoApp>
               onEmailVerified: (email) => _sessionEmail = email,
               onSignedIn: _startSession,
               sessionMessage: sessions.notice,
+              initialEmail: _sessionEmail ?? '',
             ),
     ),
   );
