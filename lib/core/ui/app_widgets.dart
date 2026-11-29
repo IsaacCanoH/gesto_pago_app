@@ -87,18 +87,38 @@ class FieldError extends StatelessWidget {
     liveRegion: true,
     child: Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const DesktopIcon(Icons.error_outline, size: 18, color: danger),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              message,
-              style: TextStyle(color: danger, fontSize: 13, height: 1.45),
-            ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: dangerSurface,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 1),
+                child: DesktopIcon(
+                  Icons.error_outline,
+                  size: 18,
+                  color: danger,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  message,
+                  style: const TextStyle(
+                    color: danger,
+                    fontSize: 13,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     ),
   );

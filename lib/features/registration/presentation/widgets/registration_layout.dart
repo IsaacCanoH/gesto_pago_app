@@ -22,50 +22,56 @@ class RegistrationLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    resizeToAvoidBottomInset: false,
     body: AppBackdrop(
-      child: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 24, 12),
-                  child: Row(
-                    children: [
-                      if (onBack != null) ...[
-                        IconButton(
-                          tooltip: 'Volver',
-                          onPressed: canGoBack ? onBack : null,
-                          icon: const Icon(Icons.arrow_back_rounded),
-                          color: ink,
-                        ),
-                        const SizedBox(width: 8),
-                      ] else
-                        const SizedBox(width: 8),
-                      const Expanded(child: BrandMark()),
-                    ],
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 24, 12),
+                    child: Row(
+                      children: [
+                        if (onBack != null) ...[
+                          IconButton(
+                            tooltip: 'Volver',
+                            onPressed: canGoBack ? onBack : null,
+                            icon: const Icon(Icons.arrow_back_rounded),
+                            color: ink,
+                          ),
+                          const SizedBox(width: 8),
+                        ] else
+                          const SizedBox(width: 8),
+                        const Expanded(child: BrandMark()),
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    controller: scrollController,
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-                    child: child,
+                  Expanded(
+                    child: SingleChildScrollView(
+                      controller: scrollController,
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+                      child: child,
+                    ),
                   ),
-                ),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    border: Border(top: BorderSide(color: line)),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      border: Border(top: BorderSide(color: line)),
+                    ),
+                    child: footer,
                   ),
-                  child: footer,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

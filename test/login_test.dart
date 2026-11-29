@@ -15,7 +15,7 @@ import 'package:gesto_pago_app/features/catalog/data/models/product.dart';
 class DeferredAuthRepository extends AuthRepository {
   DeferredAuthRepository() : super(const ApiClient(null));
 
-  final response = Completer<AuthChallenge>();
+  var response = Completer<AuthChallenge>();
   final verification = Completer<AuthSession>();
   final resendResponse = Completer<AuthChallenge>();
   final verifications = <(String, String)>[];
@@ -279,6 +279,50 @@ void main() {
       );
       expect(find.text('Iniciar sesión'), findsOneWidget);
       expect(find.text('Catálogo'), findsNothing);
+      await tester.enterText(find.byType(TextFormField).at(1), 'Otra1!Aa');
+      await tester.pumpAndSettle();
+      expect(
+        find.text('El correo o la contraseña son incorrectos.'),
+        findsNothing,
+      );
+      expect(
+        tester.widget<TextFormField>(find.byType(TextFormField).at(1)).enabled,
+        isNot(false),
+      );
+      repository.response = Completer<AuthChallenge>();
+      await tester.tap(find.text('Iniciar sesión'));
+      await tester.pump();
+      expect(repository.credentials, ('cliente@example.com', 'Otra1!Aa'));
+      repository.response.complete(challenge());
+      await tester.pumpAndSettle();
+      expect(find.text('Verificación en dos pasos'), findsOneWidget);
+      expect(repository.requests, 2);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'permite editar durante la espera e ignora la respuesta anterior',
+    (tester) async {
+      final repository = DeferredAuthRepository();
+      await tester.pumpWidget(GestoPagoApp(authRepository: repository));
+      await fillCredentials(tester);
+      await tester.tap(find.text('Iniciar sesión'));
+      await tester.pump();
+      final password = find.byType(TextFormField).at(1);
+      expect(tester.widget<TextFormField>(password).enabled, isNot(false));
+      await tester.enterText(password, 'Nueva1!A');
+      await tester.pump();
+      repository.response.complete(challenge());
+      await tester.pumpAndSettle();
+      expect(find.text('Verificación en dos pasos'), findsNothing);
+      expect(find.text('Iniciar sesión'), findsOneWidget);
+      expect(
+        tester.widget<TextFormField>(password).controller!.text,
+        'Nueva1!A',
+      );
+      expect(repository.requests, 1);
+      expect(tester.takeException(), isNull);
     },
   );
 }

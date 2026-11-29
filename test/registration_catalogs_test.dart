@@ -270,6 +270,7 @@ void main() {
         final search = find.byWidgetPredicate(
           (widget) => widget is TextField && !widget.readOnly,
         );
+        expect(tester.widget<TextField>(search).focusNode!.hasFocus, isFalse);
         await tester.enterText(search, 'instrumentos industriales');
         await tester.pumpAndSettle();
         expect(

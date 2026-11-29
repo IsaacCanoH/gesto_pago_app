@@ -7,6 +7,7 @@ import '../../data/auth_repository.dart';
 import '../../data/models/auth_session.dart';
 import '../view_models/login_view_model.dart';
 import '../widgets/auth_page_layout.dart';
+import '../widgets/session_notice_dialog.dart';
 import '../../../registration/presentation/pages/register_page.dart';
 import '../../../registration/data/registration_repository.dart';
 import 'two_factor_page.dart';
@@ -18,12 +19,14 @@ class LoginPage extends StatefulWidget {
     required this.registrationRepository,
     required this.onSignedIn,
     this.sessionMessage,
+    this.initialEmail = '',
     this.onEmailVerified,
   });
   final AuthRepository repository;
   final RegistrationRepository registrationRepository;
   final ValueChanged<AuthSession> onSignedIn;
   final String? sessionMessage;
+  final String initialEmail;
   final ValueChanged<String>? onEmailVerified;
 
   @override
@@ -36,6 +39,35 @@ class _LoginPageState extends State<LoginPage> {
   final password = TextEditingController();
   late final model = LoginViewModel(widget.repository);
   bool showPassword = false;
+  String? _shownSessionMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    email.text = widget.initialEmail;
+    email.addListener(model.credentialsChanged);
+    password.addListener(model.credentialsChanged);
+    _showSessionMessage();
+  }
+
+  @override
+  void didUpdateWidget(covariant LoginPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _showSessionMessage();
+  }
+
+  void _showSessionMessage() {
+    final message = widget.sessionMessage;
+    if (message == null || message == _shownSessionMessage) return;
+    _shownSessionMessage = message;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showDialog<void>(
+        context: context,
+        builder: (_) => SessionNoticeDialog(message: message),
+      );
+    });
+  }
 
   static final emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
@@ -81,6 +113,8 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   void dispose() {
+    email.removeListener(model.credentialsChanged);
+    password.removeListener(model.credentialsChanged);
     email.dispose();
     password.dispose();
     model.dispose();
@@ -104,7 +138,6 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               TextFormField(
                 controller: email,
-                enabled: !model.busy,
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 autocorrect: false,
@@ -122,7 +155,6 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: password,
-                enabled: !model.busy,
                 obscureText: !showPassword,
                 autocorrect: false,
                 enableSuggestions: false,
@@ -136,9 +168,8 @@ class _LoginPageState extends State<LoginPage> {
                     tooltip: showPassword
                         ? 'Ocultar contraseña'
                         : 'Mostrar contraseña',
-                    onPressed: model.busy
-                        ? null
-                        : () => setState(() => showPassword = !showPassword),
+                    onPressed: () =>
+                        setState(() => showPassword = !showPassword),
                     icon: DesktopIcon(
                       showPassword
                           ? Icons.visibility_off_outlined
@@ -151,8 +182,7 @@ class _LoginPageState extends State<LoginPage> {
                     ? 'Ingresa tu contraseña.'
                     : null,
               ),
-              if (model.error ?? widget.sessionMessage case final message?)
-                FieldError(message),
+              if (model.error case final message?) FieldError(message),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: model.busy ? null : submit,

@@ -182,8 +182,8 @@ void main() {
   test('contraseña y confirmación respetan el límite con Unicode sin recortar secretos', () {
     final form = RegistrationFormController();
     addTearDown(form.dispose);
-    final boundary = '${'Á' * 34}ab1!';
-    expect(boundary, hasLength(38));
+    const boundary = 'Ábcd12!A';
+    expect(boundary, hasLength(8));
     for (final field in [
       RegistrationField.password,
       RegistrationField.passwordConfirmation,
@@ -201,7 +201,7 @@ void main() {
       expect(form.error(field), isNull);
       expect(
         RegistrationInputRules.error(field, '${boundary}a'),
-        contains('tamaño permitido'),
+        contains('8 caracteres'),
       );
       expect(
         formatter.formatEditUpdate(accepted, edit(' Abcd1! ')).text,

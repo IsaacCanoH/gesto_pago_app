@@ -47,6 +47,7 @@ class AuthPageLayout extends StatelessWidget {
       );
     }
     final content = SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
@@ -78,24 +79,33 @@ class AuthPageLayout extends StatelessWidget {
     return Scaffold(
       appBar: appBar,
       extendBodyBehindAppBar: appBar != null,
+      resizeToAvoidBottomInset: false,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
+        fit: StackFit.expand,
         children: [
           const _DecorativeBackground(),
-          if (alignWithSignIn)
-            LayoutBuilder(
-              builder: (context, constraints) => SafeArea(
-                minimum: EdgeInsets.only(
-                  top: math.max(
-                    0.0,
-                    (constraints.maxHeight - _signInLayoutHeight) / 2,
-                  ),
-                ),
-                child: Align(alignment: Alignment.topCenter, child: content),
-              ),
-            )
-          else
-            SafeArea(child: Center(child: content)),
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: alignWithSignIn
+                ? LayoutBuilder(
+                    builder: (context, constraints) => SafeArea(
+                      minimum: EdgeInsets.only(
+                        top: math.max(
+                          0.0,
+                          (constraints.maxHeight - _signInLayoutHeight) / 2,
+                        ),
+                      ),
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: content,
+                      ),
+                    ),
+                  )
+                : SafeArea(child: Center(child: content)),
+          ),
         ],
       ),
     );

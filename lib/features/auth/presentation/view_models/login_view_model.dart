@@ -10,16 +10,26 @@ class LoginViewModel extends ChangeNotifier {
   bool busy = false;
   String? error;
   bool _disposed = false;
+  int _revision = 0;
+
+  void credentialsChanged() {
+    _revision++;
+    if (_disposed || error == null) return;
+    error = null;
+    notifyListeners();
+  }
 
   Future<AuthChallenge?> signIn(String email, String password) async {
     if (busy) return null;
+    final revision = _revision;
     busy = true;
     error = null;
     notifyListeners();
     try {
-      return await repository.signIn(email.trim(), password);
+      final challenge = await repository.signIn(email.trim(), password);
+      return !_disposed && revision == _revision ? challenge : null;
     } on ApiException catch (exception) {
-      error = exception.message;
+      if (!_disposed && revision == _revision) error = exception.message;
       return null;
     } finally {
       busy = false;

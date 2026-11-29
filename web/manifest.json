@@ -1,11 +1,11 @@
 {
-    "name": "gesto_pago_app",
-    "short_name": "gesto_pago_app",
+    "name": "Gesto Pago",
+    "short_name": "Gesto Pago",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F4F3F6",
+    "theme_color": "#624092",
+    "description": "Recargas y pagos de servicios con Gesto Pago.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
