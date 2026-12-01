@@ -142,7 +142,7 @@ class _PurchasePageState extends State<PurchasePage> {
         ReceiptRow('Producto', draft.productName),
         const Divider(),
         ReceiptRow(
-          draft.fixed ? 'Teléfono o identificador' : 'Referencia',
+          draft.requiresPhone ? 'Teléfono móvil' : 'Referencia',
           draft.reference,
         ),
         const Divider(),
@@ -163,14 +163,14 @@ class _PurchasePageState extends State<PurchasePage> {
         if (failure?.field == PurchaseField.account)
           FieldError(failure!.message),
         const SizedBox(height: 20),
-        Text('PIN de pago', style: Theme.of(context).textTheme.titleLarge),
+        Text('PIN de esta sesión', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),
-        const Text('Ingresa tu PIN de seis dígitos.'),
+        const Text('Usa los seis dígitos con los que iniciaste esta sesión.'),
         const SizedBox(height: 12),
         CodeInput(
           controller: pin,
           hasError: pinInvalid || failure?.field == PurchaseField.pin,
-          label: 'PIN de pago',
+          label: 'PIN de esta sesión',
           secret: true,
           enabled: model.canSubmit,
         ),

@@ -85,7 +85,7 @@ class PurchaseResultDesktopView extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   DesktopReceiptRow(
-                    draft.fixed ? 'Teléfono o identificador' : 'Referencia',
+                    draft.requiresPhone ? 'Teléfono móvil' : 'Referencia',
                     draft.reference,
                   ),
                   receipt,

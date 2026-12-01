@@ -86,7 +86,7 @@ class PurchasesRepository {
         (429, 'PIN bloqueado temporalmente por intentos fallidos') ||
         (
           409,
-          'El cliente debe configurar su PIN antes de realizar pagos',
+          'Inicia sesión nuevamente para habilitar tu PIN de compras',
         ) => PurchaseFailure(error.serverMessage!),
         _ => const PurchaseFailure.unknown(),
       };

@@ -7,6 +7,7 @@ class PurchaseDraft {
     required this.productName,
     required this.reference,
     required this.amountInCents,
+    this.requiresPhone = false,
   });
 
   final int serviceId;
@@ -16,6 +17,7 @@ class PurchaseDraft {
   final String productName;
   final String reference;
   final int amountInCents;
+  final bool requiresPhone;
 
   bool get fixed => type == 1;
 

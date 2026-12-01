@@ -55,7 +55,7 @@ void main() {
     }
   });
 
-  test('nombres y apellidos requieren al menos tres caracteres', () {
+  test('nombres y apellidos requieren entre dos y cincuenta caracteres', () {
     for (final field in [
       RegistrationField.name,
       RegistrationField.middleName,
@@ -63,11 +63,11 @@ void main() {
       RegistrationField.maternalSurname,
     ]) {
       expect(
-        validator.validate(field, {...validRegistration(), field: 'Al'}),
-        'Ingresa entre 3 y 50 caracteres.',
+        validator.validate(field, {...validRegistration(), field: 'A'}),
+        'Ingresa entre 2 y 50 caracteres.',
       );
       expect(
-        validator.validate(field, {...validRegistration(), field: 'Ana'}),
+        validator.validate(field, {...validRegistration(), field: 'Al'}),
         isNull,
       );
       expect(
@@ -239,20 +239,6 @@ void main() {
       }),
       'Las contraseñas no coinciden.',
     );
-    expect(
-      validator.validate(RegistrationField.pinConfirmation, {
-        ...validRegistration(),
-        RegistrationField.pinConfirmation: '123456',
-      }),
-      'Los PIN no coinciden.',
-    );
-    expect(
-      validator.validate(RegistrationField.pin, {
-        ...validRegistration(),
-        RegistrationField.pin: '01234a',
-      }),
-      isNotNull,
-    );
   });
 
   test('mapea el contrato sin confirmaciones y conserva una instantánea de los datos', () {
@@ -274,11 +260,10 @@ void main() {
       'estadoCivil': 'Soltero/a',
       'correo': 'mariana@gmail.com',
       'telefonoMovil': '5512345678',
-      'ocupacion': 'Asesor y analista en finanzas',
+      'ocupacion': 'Carpintero',
       'empresa': 'Servicios SA',
       'ingresoMensual': 18000.5,
       'contrasena': ' Abcd1! ',
-      'pin': '012345',
       'domicilio': {
         'calle': 'Reforma',
         'numeroExterior': '123',

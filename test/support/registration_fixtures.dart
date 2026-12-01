@@ -23,13 +23,11 @@ Map<RegistrationField, String> validRegistration() => {
   RegistrationField.state: 'Ciudad de México',
   RegistrationField.postalCode: '06000',
   RegistrationField.country: 'México',
-  RegistrationField.occupation: 'Asesor y analista en finanzas',
+  RegistrationField.occupation: 'Carpintero',
   RegistrationField.company: 'Servicios SA',
   RegistrationField.monthlyIncome: '18000.50',
   RegistrationField.password: ' Abcd1! ',
   RegistrationField.passwordConfirmation: ' Abcd1! ',
-  RegistrationField.pin: '012345',
-  RegistrationField.pinConfirmation: '012345',
 };
 
 void seedRegistrationForm(RegistrationFormController form) {
@@ -39,8 +37,9 @@ void seedRegistrationForm(RegistrationFormController form) {
     RegistrationField.country: 'MX',
     RegistrationField.state: 'MX-09',
     RegistrationField.municipality: 'MX-09015',
+    RegistrationField.neighborhood: 'centro',
     RegistrationField.nationality: 'MX',
-    RegistrationField.occupation: '2122',
+    RegistrationField.occupation: 'carpintero',
   };
   for (final entry in ids.entries) {
     form.selectCatalog(

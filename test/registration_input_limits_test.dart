@@ -282,40 +282,28 @@ void main() {
     );
   }
 
-  testWidgets(
-    'PIN de registro usa el límite y muestra errores sin modificar otros códigos',
-    (tester) async {
-      final form = RegistrationFormController();
-      addTearDown(form.dispose);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: gestoPagoTheme(),
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: ListenableBuilder(
-                listenable: form,
-                builder: (_, _) => SecurityStep(form: form),
-              ),
+  testWidgets('registro solicita contraseña y omite el PIN fijo', (
+    tester,
+  ) async {
+    final form = RegistrationFormController();
+    addTearDown(form.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: gestoPagoTheme(),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ListenableBuilder(
+              listenable: form,
+              builder: (_, _) => SecurityStep(form: form),
             ),
           ),
         ),
-      );
-      final pin = find.descendant(
-        of: find.byKey(form.key(RegistrationField.pin)),
-        matching: find.byType(TextField),
-      );
-      await tester.ensureVisible(pin);
-      await tester.enterText(pin, '012345');
-      await tester.enterText(pin, '0123456');
-      await tester.pumpAndSettle();
-      expect(form.text(RegistrationField.pin), '012345');
-      expect(find.text('Admite como máximo 6 dígitos.'), findsNothing);
-      await tester.enterText(pin, '01234x');
-      await tester.pumpAndSettle();
-      expect(find.text('Solo admite números.'), findsOneWidget);
-      expect(form.text(RegistrationField.pin), '012345');
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
+      ),
+    );
+    expect(find.text('PIN de compras'), findsNothing);
+    expect(find.text('Confirmar PIN'), findsNothing);
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }

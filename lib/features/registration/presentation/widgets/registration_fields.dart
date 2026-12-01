@@ -30,6 +30,7 @@ class RegistrationTextField extends StatelessWidget {
     this.enabled = true,
     this.maxLines = 1,
     this.errorMessage,
+    this.successMessage,
   });
 
   final RegistrationFormController form;
@@ -46,6 +47,7 @@ class RegistrationTextField extends StatelessWidget {
   final bool enabled;
   final int maxLines;
   final String? errorMessage;
+  final String? successMessage;
   final VoidCallback? onTap;
   final Iterable<String>? autofillHints;
   final bool inlineLabel;
@@ -55,6 +57,24 @@ class RegistrationTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final error = errorMessage ?? form.error(field);
+    final validated = error == null && successMessage != null;
+    final validBorder =
+        (Theme.of(context).inputDecorationTheme.enabledBorder ??
+                OutlineInputBorder(borderRadius: BorderRadius.circular(6)))
+            .copyWith(borderSide: const BorderSide(color: success));
+    final trailing = form.checking(field)
+        ? Semantics(
+            label: 'Verificando disponibilidad',
+            child: const Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          )
+        : suffix;
     final input = TextField(
       controller: form[field],
       focusNode: form.focusNode(field),
@@ -77,18 +97,35 @@ class RegistrationTextField extends StatelessWidget {
         labelText: inlineLabel ? null : label,
         hintText: hint,
         error: !inlineLabel && error != null ? FieldError(error) : null,
+        helper: !inlineLabel && validated
+            ? FieldSuccess(successMessage!)
+            : null,
+        labelStyle: validated ? const TextStyle(color: success) : null,
         floatingLabelBehavior: FloatingLabelBehavior.always,
         prefixIcon: icon == null
             ? null
-            : DesktopIcon(icon, color: action, size: 22),
-        suffixIcon: inlineLabel ? null : suffix,
+            : DesktopIcon(icon, color: validated ? success : action, size: 22),
+        suffixIcon: inlineLabel ? null : trailing,
         prefixText: prefixText,
         suffixText: suffixText,
         filled: !inlineLabel,
         isDense: inlineLabel,
         border: inlineLabel ? InputBorder.none : null,
-        enabledBorder: inlineLabel ? InputBorder.none : null,
-        focusedBorder: inlineLabel ? InputBorder.none : null,
+        enabledBorder: inlineLabel
+            ? InputBorder.none
+            : validated
+            ? validBorder
+            : null,
+        focusedBorder: inlineLabel
+            ? InputBorder.none
+            : validated
+            ? validBorder.copyWith(
+                borderSide: const BorderSide(color: success, width: 1.5),
+              )
+            : null,
+        disabledBorder: inlineLabel ? InputBorder.none : null,
+        errorBorder: inlineLabel ? InputBorder.none : null,
+        focusedErrorBorder: inlineLabel ? InputBorder.none : null,
         contentPadding: inlineLabel
             ? EdgeInsets.zero
             : const EdgeInsets.symmetric(horizontal: 16, vertical: 19),
@@ -103,14 +140,14 @@ class RegistrationTextField extends StatelessWidget {
             ? _InlineField(
                 label: label,
                 error: error,
-                child: suffix == null
+                child: trailing == null
                     ? input
                     : Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(child: input),
                           const SizedBox(width: 8),
-                          SizedBox.square(dimension: 32, child: suffix),
+                          SizedBox.square(dimension: 32, child: trailing),
                         ],
                       ),
               )
@@ -164,6 +201,9 @@ class RegistrationSelect extends StatelessWidget {
           border: inlineLabel ? InputBorder.none : null,
           enabledBorder: inlineLabel ? InputBorder.none : null,
           focusedBorder: inlineLabel ? InputBorder.none : null,
+          disabledBorder: inlineLabel ? InputBorder.none : null,
+          errorBorder: inlineLabel ? InputBorder.none : null,
+          focusedErrorBorder: inlineLabel ? InputBorder.none : null,
           contentPadding: inlineLabel
               ? EdgeInsets.zero
               : const EdgeInsets.symmetric(horizontal: 16, vertical: 19),

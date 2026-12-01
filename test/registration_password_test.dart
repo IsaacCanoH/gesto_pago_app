@@ -121,13 +121,18 @@ void main() {
           expect(find.byType(RegistrationPasswordStrength), findsOneWidget);
           expect(find.text('Sin contraseña'), findsOneWidget);
           expect(tester.widget<EditableText>(password).obscureText, isTrue);
-          for (final (text, label, progress) in [
-            ('Abc', 'Débil', .4),
-            ('Abcdef12', 'Media', .8),
-            ('Abcd12!A', 'Segura', 1.0),
-            ('Abcd12!A9', 'Segura', 1.0),
-            ('Abcd12!', 'Media', .8),
-            ('', 'Sin contraseña', .0),
+          for (final (text, label, progress, error) in [
+            ('Abc', 'Débil', .4, 'Usa exactamente 8 caracteres.'),
+            (
+              'Abcdef12',
+              'Media',
+              .8,
+              'Incluye mayúscula, minúscula, número y símbolo.',
+            ),
+            ('Abcd12!A', 'Segura', 1.0, null),
+            ('Abcd12!A9', 'Segura', 1.0, null),
+            ('Abcd12!', 'Media', .8, 'Usa exactamente 8 caracteres.'),
+            ('', 'Sin contraseña', .0, 'Este campo es obligatorio.'),
           ]) {
             await tester.enterText(password, text);
             await tester.pumpAndSettle();
@@ -144,7 +149,8 @@ void main() {
               form[RegistrationField.password].text.length,
               lessThanOrEqualTo(8),
             );
-            expect(form.error(RegistrationField.password), isNull);
+            expect(form.error(RegistrationField.password), error);
+            if (error != null) expect(find.text(error), findsOneWidget);
             expect(tester.takeException(), isNull);
           }
           await tester.enterText(password, 'Abcd12!A');

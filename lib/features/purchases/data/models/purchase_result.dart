@@ -21,6 +21,7 @@ class PurchaseResult {
     this.communicationDetail,
     this.providerCode,
     this.providerHttpStatus,
+    this.productLegend,
   });
 
   factory PurchaseResult.fromJson(Map<String, dynamic> json) {
@@ -47,6 +48,7 @@ class PurchaseResult {
           ? accountLastFour
           : null,
       requiresManualReview: json['requiereRevisionManual'] == true,
+      productLegend: _readText(json['leyendaProducto']),
       providerMessage: _readText(json['mensajeProveedor']),
       communicationDetail: _readText(json['detalleComunicacion']),
       providerCode: _readText(json['codigoProveedor']),
@@ -72,6 +74,7 @@ class PurchaseResult {
   final String? authorization;
   final String? accountLastFour;
   final bool requiresManualReview;
+  final String? productLegend;
   final String? providerMessage;
   final String? communicationDetail;
   final String? providerCode;

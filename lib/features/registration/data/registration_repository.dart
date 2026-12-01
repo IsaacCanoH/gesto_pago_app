@@ -55,6 +55,9 @@ class RegistrationRepository {
       (409, 'El correo ya está registrado') => RegistrationField.email,
       (400, 'El cliente debe ser mayor de edad') => RegistrationField.birthDate,
       (400, final String message)
+          when message.startsWith('Verifica tu correo') =>
+        RegistrationField.email,
+      (400, final String message)
           when message.startsWith('La contraseña debe') =>
         RegistrationField.password,
       _ => null,

@@ -20,12 +20,15 @@ class ProductDetailViewModel {
     return offer?.price == null ? 'Selecciona un importe.' : null;
   }
 
-  String? validateReference(String? value) {
+  bool requiresPhone(ProductOffer? selected) =>
+      (selected ?? product.offers.firstOrNull)?.requiresPhone ?? false;
+
+  String? validateReference(String? value, {ProductOffer? selected}) {
     final reference = value?.trim() ?? '';
-    if (product.fixed) {
-      return reference.length < 10 || reference.length > 20
-          ? 'Ingresa un teléfono o identificador de 10 a 20 caracteres.'
-          : null;
+    if (requiresPhone(selected)) {
+      return RegExp(r'^[0-9]{10}$').hasMatch(reference)
+          ? null
+          : 'Ingresa un teléfono de 10 dígitos, solo números.';
     }
     if (reference.isEmpty) return 'Ingresa la referencia del servicio.';
     return reference.length > 100
@@ -58,6 +61,7 @@ class ProductDetailViewModel {
       productName: offer.name,
       reference: reference.trim(),
       amountInCents: cents,
+      requiresPhone: offer.requiresPhone,
     );
   }
 

@@ -1,5 +1,7 @@
 import 'package:gesto_pago_app/app/app.dart';
 
+import 'registration_catalog_fixtures.dart';
+
 import 'package:gesto_pago_app/core/network/api_client.dart';
 
 import 'package:gesto_pago_app/features/accounts/data/accounts_repository.dart';
@@ -10,10 +12,9 @@ import 'package:gesto_pago_app/features/history/data/history_repository.dart';
 import 'package:gesto_pago_app/features/purchases/data/purchases_repository.dart';
 import 'package:gesto_pago_app/features/registration/data/registration_repository.dart';
 
-class AppFixtureClient extends ApiClient {
-  AppFixtureClient({this.enroll = false}) : super(null);
+class AppFixtureClient extends RegistrationCatalogFixtureClient {
+  AppFixtureClient({this.enroll = false}) : super();
   bool enroll;
-  final requests = <String>[];
   var settled = false;
   var wrongPin = true;
   Map<String, dynamic> result(String upc, String status) => {
@@ -48,6 +49,7 @@ class AppFixtureClient extends ApiClient {
                   : 'Servicio ${i.toString().padLeft(2, '0')}',
               'producto': i == 0 ? 'Recarga Telcel 100' : 'Pago servicio $i',
               'tipoFront': i == 0 ? 1 : 2,
+              'tipoReferencia': i == 0 ? 'a' : 'b',
               'precio': i == 0 ? 100 : null,
               'leyenda': 'Verifica tu referencia antes de continuar.',
             },
@@ -92,6 +94,36 @@ class AppFixtureClient extends ApiClient {
     Duration timeout = const Duration(seconds: 15),
   }) async {
     requests.add(path);
+    if (path == 'clientes/registro/disponibilidad') {
+      return {
+        'codigo': 0,
+        'datos': {'disponible': true},
+      };
+    }
+    if (path == 'clientes/registro/correo/solicitar') {
+      return {
+        'codigo': 0,
+        'datos': {
+          'idVerificacion': '11111111-2222-4333-8444-555555555555',
+          'expiraEn': DateTime.now()
+              .add(const Duration(minutes: 5))
+              .toIso8601String(),
+          'reenviarEn': DateTime.now()
+              .add(const Duration(seconds: 60))
+              .toIso8601String(),
+        },
+      };
+    }
+    if (path == 'clientes/registro/correo/confirmar') {
+      return {
+        'codigo': 0,
+        'datos': {
+          'verificadoHasta': DateTime.now()
+              .add(const Duration(minutes: 30))
+              .toIso8601String(),
+        },
+      };
+    }
     if (path == 'auth/totp/login') {
       return {
         'codigo': 0,

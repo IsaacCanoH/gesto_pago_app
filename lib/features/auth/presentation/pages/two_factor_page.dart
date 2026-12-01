@@ -127,7 +127,7 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
                         TotpSetupPanel(enrollment: enrollment),
                       if (model.isTotp) ...[
                         const Text(
-                          'Escribe el código actual que aparece en Google Authenticator.',
+                          'El código con el que inicies sesión será tu PIN de compras hasta que cierres esta sesión.',
                           style: TextStyle(color: muted, height: 1.5),
                         ),
                         const SizedBox(height: 16),

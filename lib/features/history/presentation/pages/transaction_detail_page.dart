@@ -1,3 +1,5 @@
+import '../../../../core/ui/product_legend.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 
@@ -80,6 +82,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
                   const Divider(),
                   DesktopReceiptRow('Autorización', result!.authorization!),
                 ],
+                ProductLegend(result?.productLegend),
                 if (result != null) PaymentIssue(result: result),
                 if (snapshot.connectionState == ConnectionState.waiting)
                   const LinearProgressIndicator(
@@ -221,6 +224,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
                   ),
                 ),
               ),
+              ProductLegend(result?.productLegend),
               if (result != null) PaymentIssue(result: result),
               if (snapshot.connectionState == ConnectionState.waiting)
                 const Padding(

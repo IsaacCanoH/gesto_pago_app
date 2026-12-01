@@ -1,21 +1,46 @@
 import 'dart:convert';
 
 import '../models/registration_field.dart';
+import 'registration_address_rules.dart';
 
 typedef RegistrationInputIssue = ({String message, bool limit});
 
 class RegistrationInputRules {
   static final _letters = RegExp(r'^[\p{L} ]*$', unicode: true);
+  static final _address = RegExp(r'^[\p{L}\p{M}\p{N} ]*$', unicode: true);
+  static final _postal = RegExp(r'^[\p{L}\p{N} -]*$', unicode: true);
   static final _digits = RegExp(r'^[0-9]*$');
   static final _curpCharacters = RegExp(r'^[A-Z0-9]*$');
   static final _rfcCharacters = RegExp(r'^[A-Z0-9&Ñ]*$');
   static final _decimal = RegExp(r'^[0-9]{0,13}(?:[.,][0-9]{0,2})?$');
 
-  static String? error(RegistrationField field, String text) =>
-      issue(field, text)?.message;
+  static String? error(
+    RegistrationField field,
+    String text, {
+    bool manualAddress = false,
+  }) => issue(field, text, manualAddress: manualAddress)?.message;
 
-  static RegistrationInputIssue? issue(RegistrationField field, String text) {
-    if (field.digitsOnly && !_digits.hasMatch(text)) {
+  static RegistrationInputIssue? issue(
+    RegistrationField field,
+    String text, {
+    bool manualAddress = false,
+  }) {
+    if (manualAddress &&
+        RegistrationAddressRules.manualFields.contains(field) &&
+        !_address.hasMatch(text)) {
+      return (message: 'Solo admite letras, números y espacios.', limit: false);
+    }
+    if (manualAddress &&
+        field == RegistrationField.postalCode &&
+        !_postal.hasMatch(text)) {
+      return (
+        message: 'Solo admite letras, números, espacios y guion.',
+        limit: false,
+      );
+    }
+    if (field.digitsOnly &&
+        !(manualAddress && field == RegistrationField.postalCode) &&
+        !_digits.hasMatch(text)) {
       return (message: 'Solo admite números.', limit: false);
     }
     if ({
@@ -55,11 +80,14 @@ class RegistrationInputRules {
         limit: true,
       );
     }
-    if (text.length > field.maxLength) {
+    final maxLength = field == RegistrationField.postalCode && manualAddress
+        ? 20
+        : field.maxLength;
+    if (text.length > maxLength) {
       return (
         message: field.digitsOnly
-            ? 'Admite como máximo ${field.maxLength} dígitos.'
-            : 'Admite como máximo ${field.maxLength} caracteres.',
+            ? 'Admite como máximo $maxLength dígitos.'
+            : 'Admite como máximo $maxLength caracteres.',
         limit: true,
       );
     }
