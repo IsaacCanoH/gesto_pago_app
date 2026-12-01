@@ -20,6 +20,7 @@ class PurchaseResult {
     this.providerMessage,
     this.communicationDetail,
     this.providerCode,
+    this.providerTransactionId,
     this.providerHttpStatus,
     this.productLegend,
   });
@@ -52,6 +53,7 @@ class PurchaseResult {
       providerMessage: _readText(json['mensajeProveedor']),
       communicationDetail: _readText(json['detalleComunicacion']),
       providerCode: _readText(json['codigoProveedor']),
+      providerTransactionId: _readText(json['idTransaccionProveedor']),
       providerHttpStatus: switch (json['codigoHttpProveedor']) {
         final int code when code >= 100 && code <= 599 => code,
         _ => null,
@@ -78,6 +80,7 @@ class PurchaseResult {
   final String? providerMessage;
   final String? communicationDetail;
   final String? providerCode;
+  final String? providerTransactionId;
   final int? providerHttpStatus;
 
   bool get hasIssue => status == PurchaseStatus.rejected;

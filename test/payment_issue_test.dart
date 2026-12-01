@@ -29,11 +29,13 @@ void main() {
       'mensajeProveedor': '  Acceso denegado.  ',
       'detalleComunicacion': 'Error HTTP 403.',
       'codigoProveedor': '02',
+      'idTransaccionProveedor': '-1',
       'codigoHttpProveedor': 403,
     });
     expect(result.providerMessage, '  Acceso denegado.  ');
     expect(result.communicationDetail, 'Error HTTP 403.');
     expect(result.providerCode, '02');
+    expect(result.providerTransactionId, '-1');
     expect(result.providerHttpStatus, 403);
     expect(result.hasIssue, isTrue);
     for (final status in PurchaseStatus.values) {
@@ -61,8 +63,10 @@ void main() {
         'mensajeProveedor': invalid,
         'detalleComunicacion': invalid,
         'codigoProveedor': invalid,
+        'idTransaccionProveedor': invalid,
         'codigoHttpProveedor': invalid,
       });
+      expect(old.providerTransactionId, isNull);
       expect(old.providerMessage, isNull);
       expect(old.communicationDetail, isNull);
       expect(old.providerHttpStatus, isNull);
@@ -87,6 +91,7 @@ void main() {
           status: PurchaseStatus.rejected,
           providerMessage: message,
           providerCode: '02',
+          providerTransactionId: '-1',
           providerHttpStatus: 403,
           communicationDetail: 'Gestopago respondió con un error HTTP 403.',
         );
@@ -117,6 +122,12 @@ void main() {
         final headingRect = tester.getRect(find.text('Motivo del fallo'));
         expect(labelRect.top, greaterThan(headingRect.bottom));
         final messageRect = tester.getRect(find.text(message));
+        expect(find.text('ID de transacción'), findsOneWidget);
+        expect(find.text('-1'), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.text('ID de transacción')).dy,
+          greaterThan(messageRect.bottom),
+        );
         expect(messageRect.left, greaterThan(labelRect.right));
         expect(messageRect.top, closeTo(labelRect.top, 2));
         await tester.ensureVisible(find.text('Respuesta HTTP'));
@@ -149,17 +160,21 @@ void main() {
           upc: 'P1',
           status: PurchaseStatus.successful,
           providerMessage: 'Error antiguo',
+          providerTransactionId: '-1',
           communicationDetail: 'Error de conexión',
         ),
       );
       expect(find.text('Motivo del fallo'), findsNothing);
       expect(find.text('Error antiguo'), findsNothing);
+      expect(find.text('ID de transacción'), findsNothing);
+      expect(find.text('-1'), findsNothing);
       await show(
         const PurchaseResult(
           upc: 'P1',
           status: PurchaseStatus.pending,
           providerMessage: 'Mensaje del pago pendiente',
           providerCode: '82',
+          providerTransactionId: '-1',
           providerHttpStatus: 403,
           communicationDetail:
               'Se agotó el tiempo de espera al comunicarse con Gestopago.',
@@ -171,6 +186,8 @@ void main() {
       expect(find.text('Mensaje de Gestopago'), findsNothing);
       expect(find.text('Mensaje del pago pendiente'), findsNothing);
       expect(find.text('Respuesta HTTP: 403'), findsNothing);
+      expect(find.text('ID de transacción'), findsNothing);
+      expect(find.text('-1'), findsNothing);
       expect(find.byType(Divider), findsNothing);
     },
   );
@@ -196,7 +213,9 @@ void main() {
                 status: PurchaseStatus.rejected,
                 accountLastFour: '0724',
                 providerCode: '02',
+                providerTransactionId: '-1',
                 providerMessage: 'Solicitud rechazada por el proveedor.',
+                productLegend: 'Conserva este comprobante.',
               );
             },
           ),
@@ -209,6 +228,26 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('•••• 0724'), findsOneWidget);
+      expect(find.text('ID de transacción'), findsOneWidget);
+      expect(find.text('-1'), findsOneWidget);
+      expect(find.text('Leyenda del producto'), findsNothing);
+      expect(
+        tester.getTopLeft(find.text('Conserva este comprobante.')).dy,
+        greaterThan(tester.getBottomLeft(find.text('-1')).dy),
+      );
+      final legend = find.text('Conserva este comprobante.');
+      await tester.ensureVisible(legend);
+      expect(
+        tester.getTopLeft(legend).dy,
+        greaterThan(
+          tester
+              .getBottomLeft(find.text('Solicitud rechazada por el proveedor.'))
+              .dy,
+        ),
+      );
+      final legendStyle = tester.widget<Text>(legend).style!;
+      expect(legendStyle.fontSize, 12);
+      expect(legendStyle.fontStyle, FontStyle.italic);
       expect(tester.takeException(), isNull);
     },
   );
@@ -262,6 +301,7 @@ void main() {
                 ? 'A2026'
                 : null,
             providerMessage: 'Respuesta final del proveedor',
+            providerTransactionId: '-1',
           ),
         );
         await tester.pumpAndSettle();
@@ -272,6 +312,8 @@ void main() {
             : findsNothing;
         expect(find.text('Motivo del fallo'), expected);
         expect(find.text('Respuesta final del proveedor'), expected);
+        expect(find.text('ID de transacción'), expected);
+        expect(find.text('-1'), expected);
         expect(find.text('Consultar estado'), findsNothing);
         expect(tester.takeException(), isNull);
       },

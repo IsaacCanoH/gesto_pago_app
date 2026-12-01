@@ -77,12 +77,12 @@ class _PurchaseResultPageState extends State<PurchaseResultPage> {
             const Divider(),
             ReceiptRow('Autorización', authorization),
           ],
-          ProductLegend(result?.productLegend),
           if (result != null && result.hasIssue)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: PaymentIssue(result: result),
             ),
+          ProductLegend(result?.productLegend),
         ],
       ),
     );

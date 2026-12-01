@@ -15,24 +15,18 @@ class ProductLegend extends StatelessWidget {
         '';
     if (text.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
-            'Leyenda del producto',
-            style: TextStyle(
-              color: ink,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          text,
+          style: const TextStyle(
+            color: muted,
+            fontSize: 12,
+            fontStyle: FontStyle.italic,
+            height: 1.5,
           ),
-          const SizedBox(height: 8),
-          Text(
-            text,
-            style: const TextStyle(color: muted, fontSize: 13, height: 1.5),
-          ),
-        ],
+        ),
       ),
     );
   }
