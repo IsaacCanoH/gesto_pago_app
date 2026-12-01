@@ -51,6 +51,10 @@ class PaymentIssue extends StatelessWidget {
                     ? 'No hay un motivo registrado para este pago.'
                     : 'No hay un mensaje de Gestopago registrado para este pago.'),
           ),
+          if (result.providerTransactionId case final transactionId?) ...[
+            const SizedBox(height: 16),
+            _IssueRow(label: 'ID de transacción', message: transactionId),
+          ],
           if (communication != null) ...[
             const SizedBox(height: 16),
             _IssueRow(

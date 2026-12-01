@@ -82,8 +82,8 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
                   const Divider(),
                   DesktopReceiptRow('Autorización', result!.authorization!),
                 ],
-                ProductLegend(result?.productLegend),
                 if (result != null) PaymentIssue(result: result),
+                ProductLegend(result?.productLegend),
                 if (snapshot.connectionState == ConnectionState.waiting)
                   const LinearProgressIndicator(
                     semanticsLabel: 'Cargando detalle',
@@ -224,8 +224,8 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
                   ),
                 ),
               ),
-              ProductLegend(result?.productLegend),
               if (result != null) PaymentIssue(result: result),
+              ProductLegend(result?.productLegend),
               if (snapshot.connectionState == ConnectionState.waiting)
                 const Padding(
                   padding: EdgeInsets.only(top: 12),
