@@ -68,16 +68,16 @@ void main() {
     },
   );
 
-  test('presenta el saldo inicial de 500 recibido de la API sin enviarlo desde el formulario', () async {
+  test('presenta el saldo inicial de 100 recibido de la API sin enviarlo desde el formulario', () async {
     (response as Map<String, Object>)['datos'] = {
       'clienteId': 42,
       'numeroCuenta': '00000000000000000724',
-      'saldoInicial': 500.00,
+      'saldoInicial': 100.00,
     };
     final result = await repository.register(
       ClientRegistrationRequest(validRegistration()),
     );
-    expect(result.money, '\$500.00 MXN');
+    expect(result.money, '\$100.00 MXN');
     expect(requests.single.containsKey('saldoInicial'), isFalse);
     expect(requests.single.containsKey('saldo'), isFalse);
   });

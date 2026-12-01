@@ -21,33 +21,31 @@ enum RegistrationStep {
   ]),
   contact(
     'Contacto',
-    'Usaremos tu correo para verificar el inicio de sesión.',
+    'Recibirás los comprobantes de tus pagos en este correo.',
     [
       RegistrationField.email,
       RegistrationField.mobilePhone,
       RegistrationField.alternatePhone,
     ],
   ),
-  address('Dirección', 'Indica tu domicilio actual.', [
+  address('Dirección', 'Completa tu domicilio con el código postal.', [
+    RegistrationField.country,
+    RegistrationField.postalCode,
+    RegistrationField.state,
+    RegistrationField.municipality,
+    RegistrationField.neighborhood,
     RegistrationField.street,
     RegistrationField.exteriorNumber,
     RegistrationField.interiorNumber,
-    RegistrationField.neighborhood,
-    RegistrationField.municipality,
-    RegistrationField.state,
-    RegistrationField.postalCode,
-    RegistrationField.country,
   ]),
   employment('Actividad económica', 'Completa tu información laboral.', [
     RegistrationField.occupation,
     RegistrationField.company,
     RegistrationField.monthlyIncome,
   ]),
-  security('Seguridad', 'Crea tu contraseña y tu PIN de compras.', [
+  security('Seguridad', 'Crea una contraseña segura para tu cuenta.', [
     RegistrationField.password,
     RegistrationField.passwordConfirmation,
-    RegistrationField.pin,
-    RegistrationField.pinConfirmation,
   ]),
   review(
     'Revisa tus datos',

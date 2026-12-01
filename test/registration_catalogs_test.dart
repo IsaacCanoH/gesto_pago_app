@@ -55,124 +55,66 @@ void main() {
       client.handler = (_) => Future.error(const ApiException('Sin conexión'));
       final repository = RegistrationCatalogRepository(client);
       await expectLater(
-        repository.load(RegistrationField.country),
+        repository.load(RegistrationField.nationality),
         throwsA(isA<ApiException>()),
       );
       client.handler = null;
-      expect(await repository.load(RegistrationField.country), hasLength(2));
+      expect(
+        await repository.load(RegistrationField.nationality),
+        hasLength(2),
+      );
       expect(client.requests, hasLength(2));
     },
   );
 
-  test(
-    'rechaza opciones duplicadas y estados de un país distinto al solicitado',
-    () async {
-      final client = _ControlledClient();
-      final repository = RegistrationCatalogRepository(client);
-      client.handler = (_) async => {
-        'codigo': 0,
-        'datos': [
-          {'id': 'repetido', 'nombre': 'Primero'},
-          {'id': 'repetido', 'nombre': 'Segundo'},
-        ],
-      };
-      await expectLater(
-        repository.load(RegistrationField.occupation),
-        throwsA(isA<ApiException>()),
-      );
-      client.handler = (_) async => {
-        'codigo': 0,
-        'datos': [
-          {'id': 'MX-09', 'nombre': 'Ciudad de México', 'idPais': 'US'},
-        ],
-      };
-      await expectLater(
-        repository.load(RegistrationField.state, parentId: 'MX'),
-        throwsA(isA<ApiException>()),
-      );
-    },
-  );
+  test('rechaza identificadores de catálogo duplicados', () async {
+    final client = _ControlledClient();
+    final repository = RegistrationCatalogRepository(client);
+    client.handler = (_) async => {
+      'codigo': 0,
+      'datos': [
+        {'id': 'repetido', 'nombre': 'Primero'},
+        {'id': 'repetido', 'nombre': 'Segundo'},
+      ],
+    };
+    await expectLater(
+      repository.load(RegistrationField.occupation),
+      throwsA(isA<ApiException>()),
+    );
+  });
 
-  test('mantiene etiquetas cortas y permite buscar en la denominación completa sin acentos', () {
+  test('busca las ocupaciones por su nombre sin descripciones', () {
     final option = RegistrationCatalogOption.fromJson(
       RegistrationCatalogFixtureClient()
           .responses['catalogos/ocupaciones']!
           .last,
     );
     expect(option.name.length, lessThanOrEqualTo(100));
-    expect(option.matches('  INSTRUMENTOS INDUSTRIALES  '), isTrue);
-    expect(option.matches('refrigeracion'), isTrue);
+    expect(option.matches('  TRABAJADOR SOCIAL  '), isTrue);
+    expect(option.matches('social'), isTrue);
     expect(option.matches('ocupación inventada'), isFalse);
   });
 
-  test('selecciona defaults del catálogo y limpia estado y municipio al cambiar país', () async {
-    final form = RegistrationFormController();
-    final catalogs = RegistrationCatalogsController(
-      RegistrationCatalogRepository(RegistrationCatalogFixtureClient()),
-      onSelected: form.selectCatalog,
-    );
-    addTearDown(form.dispose);
-    addTearDown(catalogs.dispose);
-    await catalogs.initialize();
-    expect(form.text(RegistrationField.country), 'México');
-    expect(form.text(RegistrationField.nationality), 'Mexicana');
-    expect(catalogs.enabled(RegistrationField.municipality), isFalse);
-    await catalogs.select(
-      RegistrationField.state,
-      catalogs.options(RegistrationField.state).first,
-    );
-    await catalogs.select(
-      RegistrationField.municipality,
-      catalogs.options(RegistrationField.municipality).first,
-    );
-    expect(form.text(RegistrationField.municipality), 'Cuauhtémoc');
-    await catalogs.select(
-      RegistrationField.country,
-      catalogs.options(RegistrationField.country).last,
-    );
-    expect(form.text(RegistrationField.state), isEmpty);
-    expect(form.text(RegistrationField.municipality), isEmpty);
-    expect(catalogs.options(RegistrationField.state).single.id, 'CSC-CA');
-    await catalogs.select(
-      RegistrationField.state,
-      catalogs.options(RegistrationField.state).single,
-    );
-    expect(catalogs.options(RegistrationField.municipality), isEmpty);
-    expect(form.validate([RegistrationField.municipality]), isFalse);
-  });
-
-  test('descarta respuestas y errores tardíos de un estado anterior', () async {
-    final client = _ControlledClient();
-    final previous = Completer<Map<String, dynamic>>();
-    client.handler = (path) =>
-        path.endsWith('MX-09/municipios') ? previous.future : null;
-    final form = RegistrationFormController();
-    final catalogs = RegistrationCatalogsController(
-      RegistrationCatalogRepository(client),
-      onSelected: form.selectCatalog,
-    );
-    addTearDown(form.dispose);
-    addTearDown(catalogs.dispose);
-    await catalogs.initialize();
-    final oldRequest = catalogs.select(
-      RegistrationField.state,
-      catalogs.options(RegistrationField.state).first,
-    );
-    await catalogs.select(
-      RegistrationField.state,
-      catalogs.options(RegistrationField.state).last,
-    );
-    previous.completeError(
-      const ApiException('Error de una selección anterior'),
-    );
-    await oldRequest;
-    expect(catalogs.error(RegistrationField.municipality), isNull);
-    expect(
-      catalogs.options(RegistrationField.municipality).single.parentId,
-      'MX-11',
-    );
-    expect(catalogs.loading(RegistrationField.municipality), isFalse);
-  });
+  test(
+    'no preselecciona nacionalidad ni consulta catálogos de dirección',
+    () async {
+      final client = _ControlledClient();
+      final form = RegistrationFormController();
+      final catalogs = RegistrationCatalogsController(
+        RegistrationCatalogRepository(client),
+        onSelected: form.selectCatalog,
+      );
+      addTearDown(form.dispose);
+      addTearDown(catalogs.dispose);
+      await catalogs.initialize();
+      expect(form.text(RegistrationField.nationality), isEmpty);
+      expect(
+        client.requests,
+        unorderedEquals(['catalogos/nacionalidades', 'catalogos/ocupaciones']),
+      );
+      expect(catalogs.enabled(RegistrationField.municipality), isFalse);
+    },
+  );
 
   test('acepta únicamente una opción seleccionada y elimina la validez si se altera su texto', () {
     final form = RegistrationFormController();
@@ -181,7 +123,7 @@ void main() {
     expect(form.validate([RegistrationField.occupation]), isFalse);
     form.selectCatalog(
       RegistrationField.occupation,
-      RegistrationCatalogOption(id: '2641', name: 'Técnico eléctrico'),
+      RegistrationCatalogOption(id: 'electricista', name: 'Electricista'),
     );
     expect(form.validate([RegistrationField.occupation]), isTrue);
     form[RegistrationField.occupation].text = 'Otra cosa';
@@ -203,15 +145,12 @@ void main() {
     expect(form.text(RegistrationField.occupation), isEmpty);
     final pending = Completer<Map<String, dynamic>>();
     client.handler = (_) => pending.future;
-    final request = catalogs.select(
-      RegistrationField.country,
-      catalogs.options(RegistrationField.country).last,
-    );
+    final request = catalogs.load(RegistrationField.occupation);
     catalogs.dispose();
     form.dispose();
     pending.complete({
       'codigo': 0,
-      'datos': client.responses['catalogos/paises/US/estados'],
+      'datos': client.responses['catalogos/ocupaciones'],
     });
     await request;
   });
@@ -271,23 +210,10 @@ void main() {
           (widget) => widget is TextField && !widget.readOnly,
         );
         expect(tester.widget<TextField>(search).focusNode!.hasFocus, isFalse);
-        await tester.enterText(search, 'instrumentos industriales');
+        await tester.enterText(search, 'trabajador social');
         await tester.pumpAndSettle();
-        expect(
-          find.text(
-            'Supervisor de mantenimiento mecánico, vehículos, instrumentación y refrigeración',
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.text(
-            RegistrationCatalogFixtureClient()
-                    .responses['catalogos/ocupaciones']!
-                    .last['descripcion']!
-                as String,
-          ),
-          findsNothing,
-        );
+        expect(find.text('Trabajador social'), findsOneWidget);
+        expect(find.text('trabajador-social'), findsNothing);
         expect(find.byType(Dialog), findsNothing);
         expect(find.byType(BottomSheet), findsNothing);
         expect(tester.takeException(), isNull);
@@ -295,7 +221,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Sin coincidencias'), findsOneWidget);
         expect(form.text(RegistrationField.occupation), isEmpty);
-        await tester.enterText(search, 'TECNICO ELECTRICO');
+        await tester.enterText(search, 'ELECTRICISTA');
         await tester.pumpAndSettle();
         final singleHeight = tester.getSize(optionsPanel).height;
         expect(singleHeight, lessThan(fullHeight));
@@ -303,13 +229,13 @@ void main() {
         await tester.enterText(search, '');
         await tester.pumpAndSettle();
         expect(tester.getSize(optionsPanel).height, closeTo(fullHeight, 1));
-        await tester.enterText(search, 'TECNICO ELECTRICO');
+        await tester.enterText(search, 'ELECTRICISTA');
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Técnico eléctrico'));
+        await tester.tap(find.text('Electricista'));
         await tester.pumpAndSettle();
-        expect(form.text(RegistrationField.occupation), 'Técnico eléctrico');
+        expect(form.text(RegistrationField.occupation), 'Electricista');
         expect(form.validate([RegistrationField.occupation]), isTrue);
-        expect(form.request.toJson()['ocupacion'], 'Técnico eléctrico');
+        expect(form.request.toJson()['ocupacion'], 'Electricista');
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
       },
@@ -346,8 +272,8 @@ void main() {
               maxHeight: 180,
               options: [
                 RegistrationCatalogOption(
-                  id: '2641',
-                  name: 'Técnico eléctrico',
+                  id: 'electricista',
+                  name: 'Electricista',
                 ),
               ],
               search: searchController,
@@ -359,9 +285,9 @@ void main() {
       ),
     );
     final search = find.byType(TextField);
-    await tester.enterText(search, 'eléctrico');
+    await tester.enterText(search, 'electric');
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Técnico eléctrico'));
+    await tester.ensureVisible(find.text('Electricista'));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

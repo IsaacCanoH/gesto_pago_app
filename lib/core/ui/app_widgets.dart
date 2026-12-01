@@ -86,39 +86,59 @@ class FieldError extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
     child: Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: dangerSurface,
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 1),
-                child: DesktopIcon(
-                  Icons.error_outline,
-                  size: 18,
-                  color: danger,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  message,
-                  style: const TextStyle(
-                    color: danger,
-                    fontSize: 13,
-                    height: 1.45,
-                  ),
-                ),
-              ),
-            ],
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 1),
+            child: DesktopIcon(Icons.error_outline, size: 18, color: danger),
           ),
-        ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(color: danger, fontSize: 13, height: 1.45),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class FieldSuccess extends StatelessWidget {
+  const FieldSuccess(this.message, {super.key});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 1),
+            child: DesktopIcon(
+              Icons.check_circle_outline,
+              size: 18,
+              color: success,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: success,
+                fontSize: 13,
+                height: 1.45,
+              ),
+            ),
+          ),
+        ],
       ),
     ),
   );

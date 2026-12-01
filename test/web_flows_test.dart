@@ -77,7 +77,7 @@ void main() {
       final client = AppFixtureClient();
       await tester.pumpWidget(fixtureApp(client));
       await click(tester, find.text('Iniciar sesión'));
-      expect(client.requests, isEmpty);
+      expect(client.requests.where((path) => path == 'clientes'), isEmpty);
       expect(find.text('Ingresa tu correo electrónico.'), findsOneWidget);
       await login(tester);
       expect(find.text('Recargas y pagos de servicios'), findsOneWidget);
@@ -142,14 +142,23 @@ void main() {
     await tester.pumpWidget(fixtureApp(client));
     await click(tester, find.text('Regístrate'));
     await click(tester, find.text('Continuar'));
-    expect(client.requests, isEmpty);
+    expect(client.requests.where((path) => path == 'clientes'), isEmpty);
     final form = tester
         .widget<RegistrationTextField>(find.byType(RegistrationTextField).first)
         .form;
-    for (final entry in validRegistration().entries) {
-      form[entry.key].text = entry.value;
-    }
+    seedRegistrationForm(form);
     for (var i = 0; i < 6; i++) {
+      if (find.text('Verificar correo').evaluate().isNotEmpty) {
+        await click(tester, find.text('Verificar correo'));
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(Dialog),
+            matching: find.byType(TextField),
+          ),
+          '123456',
+        );
+        await tester.pumpAndSettle();
+      }
       await click(tester, find.text('Continuar'));
     }
     expect(find.text('Revisa tus datos'), findsOneWidget);

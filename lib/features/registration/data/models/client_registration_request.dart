@@ -2,10 +2,13 @@ import '../../domain/models/registration_field.dart';
 import '../../domain/validation/registration_validator.dart';
 
 class ClientRegistrationRequest {
-  ClientRegistrationRequest(Map<RegistrationField, String> values)
-    : _values = Map.unmodifiable(values);
+  ClientRegistrationRequest(
+    Map<RegistrationField, String> values, {
+    this.emailVerificationId,
+  }) : _values = Map.unmodifiable(values);
 
   final Map<RegistrationField, String> _values;
+  final String? emailVerificationId;
 
   Map<String, Object> toJson() {
     final body = <String, Object>{};
@@ -37,6 +40,9 @@ class ClientRegistrationRequest {
       }
     }
     body['domicilio'] = address;
+    if (emailVerificationId != null) {
+      body['verificacionCorreo'] = emailVerificationId!;
+    }
     return body;
   }
 }

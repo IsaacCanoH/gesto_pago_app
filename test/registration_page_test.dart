@@ -39,6 +39,17 @@ RegistrationFormController seedForm(WidgetTester tester) {
 }
 
 Future<void> nextStep(WidgetTester tester) async {
+  if (find.text('Verificar correo').evaluate().isNotEmpty) {
+    await tester.ensureVisible(find.text('Verificar correo'));
+    await tester.tap(find.text('Verificar correo'));
+    await tester.pumpAndSettle();
+    final code = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(code, '123456');
+    await tester.pumpAndSettle();
+  }
   await tester.tap(find.text('Continuar'));
   await tester.pumpAndSettle();
 }
@@ -70,13 +81,13 @@ void main() {
     expect(field.form.text(RegistrationField.name), 'A');
     await nextStep(tester);
     expect(find.text('Paso 1 de 7'), findsOneWidget);
-    expect(find.text('Ingresa entre 3 y 50 caracteres.'), findsOneWidget);
+    expect(find.text('Ingresa entre 2 y 50 caracteres.'), findsOneWidget);
     expect(find.byType(FieldError), findsWidgets);
     expect(field.form.focusNode(RegistrationField.name).hasFocus, isTrue);
     expect(repository.requests, isEmpty);
     await tester.enterText(find.byType(TextField).first, 'Ángela');
     await tester.pumpAndSettle();
-    expect(find.text('Ingresa entre 3 y 50 caracteres.'), findsNothing);
+    expect(find.text('Ingresa entre 2 y 50 caracteres.'), findsNothing);
   });
 
   testWidgets('conserva los datos al volver y editar desde el resumen', (
@@ -222,21 +233,24 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(repository.requests, hasLength(1));
-      expect(repository.requests.single.toJson()['pin'], '012345');
+      expect(repository.requests.single.toJson().containsKey('pin'), isFalse);
+      expect(
+        repository.requests.single.toJson()['verificacionCorreo'],
+        isNotNull,
+      );
       repository.response.complete(
         const RegisteredClient(
           id: 42,
           accountEnding: '0724',
-          initialBalance: 500,
+          initialBalance: 100,
         ),
       );
       await tester.pumpAndSettle();
       expect(find.text('Registro completado'), findsOneWidget);
       expect(find.text('•••• 0724'), findsOneWidget);
-      expect(find.text('\$500.00 MXN'), findsOneWidget);
+      expect(find.text('\$100.00 MXN'), findsOneWidget);
       expect(find.text('Crear mi cuenta'), findsNothing);
       expect(form[RegistrationField.password].text, isEmpty);
-      expect(form[RegistrationField.pin].text, isEmpty);
     },
   );
 
@@ -270,6 +284,16 @@ void main() {
       await tester.enterText(email, 'nuevo@gmail.com');
       await tester.pumpAndSettle();
       expect(find.text('El correo ya está registrado'), findsNothing);
+      await tester.tap(find.text('Verificar correo'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.byType(TextField),
+        ),
+        '123456',
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Volver al resumen'));
       await tester.pumpAndSettle();
       repository.response = Completer();
@@ -376,30 +400,28 @@ void main() {
     await tester.tap(find.text('Iniciar sesión'));
     expect(signInPressed, isTrue);
   });
-  testWidgets('valida las confirmaciones de contraseña y PIN antes de enviar', (
-    tester,
-  ) async {
-    final repository = _RegistrationRepository();
-    await tester.pumpWidget(_registrationApp(repository));
-    final form = seedForm(tester);
-    form[RegistrationField.passwordConfirmation].text = 'Otra1!Aa';
-    form[RegistrationField.pinConfirmation].text = '123456';
-    for (var step = 0; step < 5; step++) {
+  testWidgets(
+    'valida la confirmación de contraseña y no solicita un PIN fijo',
+    (tester) async {
+      final repository = _RegistrationRepository();
+      await tester.pumpWidget(_registrationApp(repository));
+      final form = seedForm(tester);
+      form[RegistrationField.passwordConfirmation].text = 'Otra1!Aa';
+      for (var step = 0; step < 5; step++) {
+        await nextStep(tester);
+      }
       await nextStep(tester);
-    }
-    await nextStep(tester);
-    expect(find.text('Paso 6 de 7'), findsOneWidget);
-    expect(find.text('Las contraseñas no coinciden.'), findsOneWidget);
-    expect(find.text('Los PIN no coinciden.'), findsOneWidget);
-    expect(repository.requests, isEmpty);
-    form[RegistrationField.passwordConfirmation].text =
-        form[RegistrationField.password].text;
-    form[RegistrationField.pinConfirmation].text =
-        form[RegistrationField.pin].text;
-    await tester.pumpAndSettle();
-    expect(find.text('Las contraseñas no coinciden.'), findsNothing);
-    expect(find.text('Los PIN no coinciden.'), findsNothing);
-    await nextStep(tester);
-    expect(find.text('Revisa tus datos'), findsOneWidget);
-  });
+      expect(find.text('Paso 6 de 7'), findsOneWidget);
+      expect(find.text('Las contraseñas no coinciden.'), findsOneWidget);
+      expect(find.text('PIN de compras'), findsNothing);
+      expect(repository.requests, isEmpty);
+      form[RegistrationField.passwordConfirmation].text =
+          form[RegistrationField.password].text;
+      await tester.pumpAndSettle();
+      expect(find.text('Las contraseñas no coinciden.'), findsNothing);
+      expect(find.text('Los PIN no coinciden.'), findsNothing);
+      await nextStep(tester);
+      expect(find.text('Revisa tus datos'), findsOneWidget);
+    },
+  );
 }

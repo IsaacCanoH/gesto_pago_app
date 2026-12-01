@@ -8,7 +8,7 @@ import 'package:flutter/rendering.dart' show ScrollDirection;
 import '../../../../app/theme.dart';
 import '../../../../core/ui/desktop/desktop_icons.dart';
 import '../../domain/models/registration_catalog_option.dart';
-import '../controllers/registration_catalogs_controller.dart';
+import '../controllers/registration_options_controller.dart';
 import '../controllers/registration_form_controller.dart';
 import 'registration_fields.dart';
 
@@ -23,7 +23,7 @@ class RegistrationCatalogSelect extends StatefulWidget {
   });
 
   final RegistrationFormController form;
-  final RegistrationCatalogsController catalogs;
+  final RegistrationOptionsController catalogs;
   final RegistrationField field;
   final String label;
   final bool inlineLabel;
@@ -71,9 +71,7 @@ class _RegistrationCatalogSelectState extends State<RegistrationCatalogSelect> {
     final options = catalogs.options(field);
     final canOpen = enabled && !loading && error == null && options.isNotEmpty;
     final hint = !enabled
-        ? field == RegistrationField.state
-              ? 'Selecciona primero el país'
-              : 'Selecciona primero el estado'
+        ? 'Ingresa primero el código postal'
         : loading
         ? 'Cargando opciones…'
         : 'Selecciona';

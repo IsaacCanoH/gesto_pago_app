@@ -9,29 +9,19 @@ class RegistrationCatalogRepository {
   final _cache = <String, List<RegistrationCatalogOption>>{};
   final _pending = <String, Future<List<RegistrationCatalogOption>>>{};
 
-  Future<List<RegistrationCatalogOption>> load(
-    RegistrationField field, {
-    String? parentId,
-  }) {
+  Future<List<RegistrationCatalogOption>> load(RegistrationField field) {
     final path = switch (field) {
       RegistrationField.country => 'catalogos/paises',
       RegistrationField.nationality => 'catalogos/nacionalidades',
       RegistrationField.occupation => 'catalogos/ocupaciones',
-      RegistrationField.state when parentId != null =>
-        'catalogos/paises/${Uri.encodeComponent(parentId)}/estados',
-      RegistrationField.municipality when parentId != null =>
-        'catalogos/estados/${Uri.encodeComponent(parentId)}/municipios',
       _ => throw ArgumentError('Catálogo o identificador requerido'),
     };
     final cached = _cache[path];
     if (cached != null) return Future.value(cached);
-    return _pending.putIfAbsent(path, () => _fetch(path, parentId));
+    return _pending.putIfAbsent(path, () => _fetch(path));
   }
 
-  Future<List<RegistrationCatalogOption>> _fetch(
-    String path,
-    String? parentId,
-  ) async {
+  Future<List<RegistrationCatalogOption>> _fetch(String path) async {
     try {
       final response = await client.getPublic(path);
       final data = response['datos'];
@@ -39,10 +29,7 @@ class RegistrationCatalogRepository {
         throw const FormatException();
       }
       final options = data.map(RegistrationCatalogOption.fromJson).toList();
-      if (options.map((option) => option.id).toSet().length != options.length ||
-          options.any(
-            (option) => parentId != null && option.parentId != parentId,
-          )) {
+      if (options.map((option) => option.id).toSet().length != options.length) {
         throw const FormatException();
       }
       return _cache[path] = List.unmodifiable(options);

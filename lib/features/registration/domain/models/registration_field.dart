@@ -24,9 +24,7 @@ enum RegistrationField {
   company('empresa', 'Empresa'),
   monthlyIncome('ingresoMensual', 'Ingreso mensual'),
   password('contrasena', 'Contraseña'),
-  passwordConfirmation(null, 'Confirmar contraseña'),
-  pin('pin', 'PIN de compras'),
-  pinConfirmation(null, 'Confirmar PIN');
+  passwordConfirmation(null, 'Confirmar contraseña');
 
   const RegistrationField(this.apiName, this.label);
 
@@ -44,34 +42,30 @@ enum RegistrationField {
     company || street => 150,
     monthlyIncome => 16,
     password || passwordConfirmation => 8,
-    pin || pinConfirmation => 6,
     _ => 100,
   };
 
   bool get digitsOnly => switch (this) {
-    mobilePhone ||
-    alternatePhone ||
-    postalCode ||
-    pin ||
-    pinConfirmation => true,
+    mobilePhone || alternatePhone || postalCode => true,
     _ => false,
   };
 
   bool get uppercase => this == curp || this == rfc;
 
   bool get catalog => switch (this) {
-    country || state || municipality || nationality || occupation => true,
+    country ||
+    state ||
+    municipality ||
+    neighborhood ||
+    nationality ||
+    occupation => true,
     _ => false,
   };
 
   bool get optional =>
       this == middleName || this == alternatePhone || this == interiorNumber;
 
-  bool get secret =>
-      this == password ||
-      this == passwordConfirmation ||
-      this == pin ||
-      this == pinConfirmation;
+  bool get secret => this == password || this == passwordConfirmation;
 
   static RegistrationField? fromApiName(String name) {
     for (final field in values) {

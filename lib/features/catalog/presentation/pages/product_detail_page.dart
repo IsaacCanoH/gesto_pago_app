@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 import '../../../../core/ui/desktop/desktop_icons.dart';
 
 import 'package:flutter/material.dart';
@@ -89,7 +91,12 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   ),
                 ),
             ],
-            onChanged: (value) => setState(() => denomination = value),
+            onChanged: (value) => setState(() {
+              if (denomination?.requiresPhone != value?.requiresPhone) {
+                reference.clear();
+              }
+              denomination = value;
+            }),
             validator: model.validateOffer,
             errorBuilder: (context, error) => FieldError(error),
           ),
@@ -123,13 +130,23 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               ? TextInputAction.done
               : TextInputAction.next,
           autocorrect: false,
+          keyboardType: model.requiresPhone(denomination)
+              ? TextInputType.phone
+              : TextInputType.text,
+          inputFormatters: model.requiresPhone(denomination)
+              ? [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ]
+              : [LengthLimitingTextInputFormatter(100)],
           decoration: InputDecoration(
-            labelText: product.fixed
-                ? 'Teléfono o identificador'
+            labelText: model.requiresPhone(denomination)
+                ? 'Teléfono móvil'
                 : 'Referencia',
           ),
           errorBuilder: (context, error) => FieldError(error),
-          validator: model.validateReference,
+          validator: (value) =>
+              model.validateReference(value, selected: denomination),
           onFieldSubmitted: product.fixed ? (_) => review() : null,
         ),
         if (!product.fixed) ...[

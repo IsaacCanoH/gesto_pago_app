@@ -69,10 +69,9 @@ Las solicitudes con cuerpo usan JSON. El acceso protegido se envía en `Authoriz
 
 | Método | Endpoint | Datos utilizados |
 | --- | --- | --- |
-| POST | `/clientes` | Datos personales, contacto, domicilio, empleo, contraseña y PIN; devuelve `clienteId`, `numeroCuenta` y `saldoInicial`. |
-| GET | `/catalogos/paises`, `/catalogos/nacionalidades`, `/catalogos/ocupaciones` | Listas para seleccionar valores del registro. |
-| GET | `/catalogos/paises/{idPais}/estados` | Estados del país seleccionado. |
-| GET | `/catalogos/estados/{idEstado}/municipios` | Municipios del estado seleccionado. |
+| POST | `/clientes` | Datos personales, contacto, domicilio, empleo, contraseña y verificación del correo; devuelve `clienteId`, `numeroCuenta` y `saldoInicial`. |
+| GET | `/catalogos/nacionalidades`, `/catalogos/ocupaciones` | Listas para seleccionar valores del registro. |
+| GET | `/catalogos/codigos-postales/{codigoPostal}` | Domicilio de México: estado, municipio y colonias, con ciudad cuando está disponible. |
 | POST | `/auth/totp/login` | `correo` y `contrasena`; devuelve el reto y los datos de vinculación cuando corresponda. |
 | POST | `/auth/2fa/verificar` | `idVerificacion`, `codigo` y `plataforma`; devuelve el acceso o un conflicto de sesión. |
 | POST | `/auth/sesion/reemplazar`, `/auth/sesion/cancelar-reemplazo` | `confirmacion` recibida al detectar una sesión activa. |
@@ -101,13 +100,13 @@ Ejemplo de una solicitud de pago; los identificadores e importes se obtienen del
 
 La mayoría de las respuestas utiliza `codigo`, `mensaje` y `datos`. Los errores de validación incluyen `errores` por campo; el historial contiene `datos.content` y `datos.page`. El envío y la consulta individual de pagos devuelven directamente la operación, con `upc`, `monto`, `estatus` y sus datos de detalle. Un pago se presenta como exitoso únicamente cuando su estado es `EXITOSO`.
 
-Las imágenes se cargan desde la ruta de servicios de GestoPago usando `idServicio`. Los catálogos de registro se consultan en la API y se guardan temporalmente en memoria para evitar cargas repetidas.
+Las imágenes se cargan desde la ruta de servicios de GestoPago usando `idServicio`. Los catálogos de registro se consultan en las tablas de la API y se guardan temporalmente en memoria para evitar cargas repetidas. El catálogo muestra todos los países. México utiliza la consulta postal; los demás permiten captura manual. El correo confirmado muestra borde verde, palomita y el texto «Correo validado». Las cuentas nuevas reciben $100 MXN de saldo inicial.
 
 ## Validaciones y seguridad
 
-El registro valida mayoría de edad, formatos de CURP y RFC, correo Gmail, teléfonos de 10 dígitos, código postal de 5 e ingreso positivo. País, estado, municipio, nacionalidad y ocupación se eligen de listas con búsqueda; al cambiar un país o estado se actualizan las opciones relacionadas. Los errores aparecen junto al campo y el exceso de longitud se bloquea sin agregar mensajes de límite.
+El registro valida mayoría de edad, formatos de CURP y RFC, correo Gmail, teléfonos de 10 dígitos, código postal de 5 e ingreso positivo. Al seleccionar México, el domicilio se completa con su código postal: estado y municipio son de solo lectura, y la colonia se elige de las opciones disponibles. En otros países esos campos se capturan manualmente con letras, números y espacios; el código postal admite hasta 20 caracteres. Al cambiar de país se limpian los datos de ubicación y se descartan consultas pendientes. Nacionalidad y ocupación conservan sus listas con búsqueda. Correo, CURP y RFC se consultan en la API al salir del campo si el formato es válido. La comprobación muestra un indicador, evita consultas repetidas y descarta respuestas de valores anteriores; antes de avanzar se exige una verificación correcta. El correo también se confirma con un código enviado por Brevo: vence en cinco minutos y puede reenviarse después de un minuto. Los errores aparecen junto al campo y el exceso de longitud se bloquea sin agregar mensajes de límite.
 
-La contraseña admite de 8 a 64 caracteres, hasta 72 bytes en UTF-8, con mayúscula, minúscula, número y símbolo. El formulario muestra sus requisitos y progreso. Contraseña y PIN requieren confirmación; el PIN admite seis dígitos. Las recargas toman el precio de la opción elegida y los servicios permiten capturar el importe. La API comprueba propiedad, PIN y saldo antes de procesar el pago.
+La contraseña tiene exactamente 8 caracteres e incluye mayúscula, minúscula, número y símbolo. El formulario muestra sus requisitos y progreso. La contraseña requiere confirmación. El PIN de compras es el código de seis dígitos aceptado por Google Authenticator al iniciar la sesión; se mantiene hasta cerrarla o sustituirla. Las recargas toman el precio de la opción elegida y los servicios permiten capturar el importe. La API comprueba propiedad, PIN y saldo antes de procesar el pago. Los productos con referencia telefónica admiten exactamente diez dígitos. La leyenda del producto aparece en el resultado, el detalle del historial y el comprobante por correo.
 
 La web mantiene el access token en memoria y renueva mediante una cookie `HttpOnly`. Envía credenciales del navegador, `X-GestoPago-Client: WEB` y el token `X-CSRF-TOKEN`. La API configura el origen permitido, HTTPS y las cookies. El móvil utiliza los tokens entregados por el servidor.
 

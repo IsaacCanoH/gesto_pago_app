@@ -23,10 +23,12 @@ class ProductOffer {
     required this.name,
     this.price,
     this.legend,
+    this.requiresPhone = false,
   });
 
   final int id;
   final String name;
   final num? price;
   final String? legend;
+  final bool requiresPhone;
 }

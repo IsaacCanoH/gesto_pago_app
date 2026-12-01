@@ -36,9 +36,8 @@ class ReviewStep extends StatelessWidget {
       RegistrationField.monthlyIncome,
     ], separator: ' · '),
     RegistrationStep.security =>
-      form.text(RegistrationField.password).isNotEmpty &&
-              form.text(RegistrationField.pin).isNotEmpty
-          ? 'Contraseña y PIN capturados'
+      form.text(RegistrationField.password).isNotEmpty
+          ? 'Contraseña capturada'
           : '',
     RegistrationStep.review => '',
   };

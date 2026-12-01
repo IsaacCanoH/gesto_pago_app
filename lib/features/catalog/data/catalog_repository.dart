@@ -25,6 +25,10 @@ class CatalogRepository {
       final name = row['producto'];
       final price = row['precio'];
       final legend = _readLegend(row['leyenda']);
+      final phone =
+          row['requiereTelefono'] == true ||
+          row['tipoReferencia'] == 'a' ||
+          row['tipoReferencia'] == 'ab';
       if ((type != 1 && type != 2) ||
           category == 10 ||
           category == 11 ||
@@ -42,7 +46,13 @@ class CatalogRepository {
         if (price is! num || !price.isFinite || price <= 0) continue;
         serviceNames.putIfAbsent(serviceId, service.trim);
         (fixedGroups[serviceId] ??= []).add(
-          ProductOffer(id: id, name: name.trim(), price: price, legend: legend),
+          ProductOffer(
+            id: id,
+            name: name.trim(),
+            price: price,
+            legend: legend,
+            requiresPhone: phone,
+          ),
         );
       } else {
         services.add(
@@ -51,7 +61,12 @@ class CatalogRepository {
             service: service.trim(),
             type: 2,
             offers: List.unmodifiable([
-              ProductOffer(id: id, name: name.trim(), legend: legend),
+              ProductOffer(
+                id: id,
+                name: name.trim(),
+                legend: legend,
+                requiresPhone: phone,
+              ),
             ]),
           ),
         );

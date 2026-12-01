@@ -1,23 +1,43 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'registration_input_formatter.dart';
+import 'registration_availability_controller.dart';
+import '../../data/registration_availability_repository.dart';
 
 import '../../data/models/client_registration_request.dart';
 import '../../domain/models/registration_field.dart';
 import '../../domain/models/registration_catalog_option.dart';
 import '../../domain/validation/registration_validator.dart';
+import '../../domain/validation/registration_address_rules.dart';
 
 export '../../domain/models/registration_field.dart';
 
 class RegistrationFormController extends ChangeNotifier {
-  RegistrationFormController({RegistrationValidator? validator})
-    : _validator = validator ?? RegistrationValidator() {
+  RegistrationFormController({
+    RegistrationValidator? validator,
+    RegistrationAvailabilityRepository? availability,
+  }) : _validator = validator ?? RegistrationValidator() {
     for (final field in RegistrationField.values) {
       _lastText[field] = this[field].text;
       this[field].addListener(() => _changed(field));
       _focusNodes[field]!.addListener(() => _focusChanged(field));
     }
+    if (availability != null) {
+      _availability = RegistrationAvailabilityController(
+        availability,
+        readValues: () => values,
+        localError: (field) => _validator.validate(field, values),
+      )..addListener(notifyListeners);
+    }
   }
+
+  RegistrationAvailabilityController? _availability;
+  bool checking(RegistrationField field) =>
+      _availability?.checking(field) ?? false;
+  Future<bool> verifyAvailability(Iterable<RegistrationField> fields) async =>
+      await _availability?.verify(fields) ?? true;
 
   final RegistrationValidator _validator;
   final _inputErrors = <RegistrationField, String>{};
@@ -27,6 +47,8 @@ class RegistrationFormController extends ChangeNotifier {
       field: RegistrationInputFormatter(
         field,
         onError: (error) => _inputError(field, error),
+        manualAddress: () =>
+            RegistrationAddressRules.isManual(text(RegistrationField.country)),
       ),
   };
 
@@ -46,6 +68,9 @@ class RegistrationFormController extends ChangeNotifier {
   void _focusChanged(RegistrationField field) {
     if (_disposed || focusNode(field).hasFocus) return;
     if (text(field).isNotEmpty || _validated.contains(field)) validate([field]);
+    if (_availability case final availability?) {
+      unawaited(availability.check(field));
+    }
   }
 
   final _catalogSelections = <RegistrationField, RegistrationCatalogOption>{};
@@ -69,7 +94,7 @@ class RegistrationFormController extends ChangeNotifier {
   GlobalKey key(RegistrationField field) => _keys[field]!;
   FocusNode focusNode(RegistrationField field) => _focusNodes[field]!;
   String? error(RegistrationField field) =>
-      _inputErrors[field] ?? _errors[field];
+      _inputErrors[field] ?? _errors[field] ?? _availability?.error(field);
   String text(RegistrationField field) => this[field].text.trim();
 
   String joined(Iterable<RegistrationField> fields, {String separator = ' '}) =>
@@ -79,7 +104,11 @@ class RegistrationFormController extends ChangeNotifier {
     for (final field in RegistrationField.values) field: this[field].text,
   };
 
-  ClientRegistrationRequest get request => ClientRegistrationRequest(values);
+  String? emailVerificationId;
+  ClientRegistrationRequest get request => ClientRegistrationRequest(
+    values,
+    emailVerificationId: emailVerificationId,
+  );
 
   void selectCatalog(
     RegistrationField field,
@@ -99,7 +128,12 @@ class RegistrationFormController extends ChangeNotifier {
     RegistrationField field,
     Map<RegistrationField, String> snapshot,
   ) {
+    final manualAddress = RegistrationAddressRules.isManual(
+      snapshot[RegistrationField.country] ?? '',
+    );
     if (field.catalog &&
+        !(manualAddress &&
+            RegistrationAddressRules.manualFields.contains(field)) &&
         (_catalogSelections[field] == null ||
             _catalogSelections[field]!.name != snapshot[field]?.trim())) {
       return 'Selecciona ${field.label.toLowerCase()} de la lista.';
@@ -117,15 +151,23 @@ class RegistrationFormController extends ChangeNotifier {
         _catalogSelections[field]!.name != text.trim();
     if (invalidated) _catalogSelections.remove(field);
     _serverErrors.remove(field);
+    _validated.add(field);
     final snapshot = values;
     final affected = {
       field,
+      if (field == RegistrationField.country) ...{
+        RegistrationField.postalCode,
+        ...RegistrationAddressRules.manualFields,
+      },
       if (field == RegistrationField.password)
         RegistrationField.passwordConfirmation,
-      if (field == RegistrationField.pin) RegistrationField.pinConfirmation,
     };
     var changed = invalidated || clearedInputError;
     for (final item in affected) {
+      if (field == RegistrationField.country) {
+        _inputErrors.remove(item);
+        _serverErrors.remove(item);
+      }
       if (!_validated.contains(item)) continue;
       final before = _errors[item];
       final message = _serverErrors[item] ?? _validate(item, snapshot);
@@ -136,10 +178,14 @@ class RegistrationFormController extends ChangeNotifier {
       }
       changed = changed || before != message;
     }
+    _availability?.invalidate(field);
     if (changed) notifyListeners();
   }
 
-  bool validate(Iterable<RegistrationField> fields) {
+  bool validate(
+    Iterable<RegistrationField> fields, {
+    bool includeAvailability = true,
+  }) {
     final snapshot = values;
     for (final field in fields) {
       _inputErrors.remove(field);
@@ -152,7 +198,13 @@ class RegistrationFormController extends ChangeNotifier {
       }
     }
     notifyListeners();
-    return fields.every((field) => !_errors.containsKey(field));
+    return fields.every(
+      (field) =>
+          (includeAvailability
+              ? error(field)
+              : (_inputErrors[field] ?? _errors[field])) ==
+          null,
+    );
   }
 
   void applyServerErrors(Map<RegistrationField, String> errors) {
@@ -164,7 +216,7 @@ class RegistrationFormController extends ChangeNotifier {
 
   RegistrationField? firstError(Iterable<RegistrationField> fields) {
     for (final field in fields) {
-      if (_errors.containsKey(field)) return field;
+      if (error(field) != null) return field;
     }
     return null;
   }
@@ -180,6 +232,7 @@ class RegistrationFormController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _availability?.dispose();
     for (final controller in _controllers.values) {
       controller.dispose();
     }

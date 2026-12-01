@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../models/registration_field.dart';
 import 'registration_input_rules.dart';
+import 'registration_address_rules.dart';
 import 'password_assessment.dart';
 
 class RegistrationValidator {
@@ -14,7 +15,6 @@ class RegistrationValidator {
   static final _rfc = RegExp(r'^[A-Z&Ñ]{4}[0-9]{6}[A-Z0-9]{3}$');
   static final _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
   static final _phone = RegExp(r'^[0-9]{10}$');
-  static final _pin = RegExp(r'^[0-9]{6}$');
   static final _income = RegExp(r'^[0-9]{1,13}(?:[.,][0-9]{1,2})?$');
 
   static DateTime? parseBirthDate(String value) {
@@ -39,7 +39,14 @@ class RegistrationValidator {
     if (value.isEmpty) {
       return field.optional ? null : 'Este campo es obligatorio.';
     }
-    final inputError = RegistrationInputRules.error(field, value);
+    final manualAddress = RegistrationAddressRules.isManual(
+      values[RegistrationField.country] ?? '',
+    );
+    final inputError = RegistrationInputRules.error(
+      field,
+      value,
+      manualAddress: manualAddress,
+    );
     if (inputError != null) return inputError;
     if ({
       RegistrationField.name,
@@ -47,8 +54,8 @@ class RegistrationValidator {
       RegistrationField.paternalSurname,
       RegistrationField.maternalSurname,
     }.contains(field)) {
-      if (value.length < 3) {
-        return 'Ingresa entre 3 y 50 caracteres.';
+      if (value.length < 2) {
+        return 'Ingresa entre 2 y 50 caracteres.';
       }
       return null;
     }
@@ -72,7 +79,14 @@ class RegistrationValidator {
       RegistrationField.mobilePhone || RegistrationField.alternatePhone =>
         _phone.hasMatch(value) ? null : 'Ingresa exactamente 10 dígitos.',
       RegistrationField.postalCode =>
-        RegExp(r'^[0-9]{5}$').hasMatch(value)
+        manualAddress
+            ? RegExp(
+                    r'^[\p{L}\p{N}][\p{L}\p{N} -]{0,19}$',
+                    unicode: true,
+                  ).hasMatch(value)
+                  ? null
+                  : 'Ingresa un código postal válido de hasta 20 caracteres.'
+            : RegExp(r'^[0-9]{5}$').hasMatch(value)
             ? null
             : 'Ingresa exactamente 5 dígitos.',
       RegistrationField.monthlyIncome => _validateIncome(value),
@@ -81,14 +95,6 @@ class RegistrationValidator {
         value == values[RegistrationField.password]
             ? null
             : 'Las contraseñas no coinciden.',
-      RegistrationField.pin =>
-        _pin.hasMatch(value) ? null : 'Ingresa exactamente seis dígitos.',
-      RegistrationField.pinConfirmation =>
-        !_pin.hasMatch(value)
-            ? 'Ingresa exactamente seis dígitos.'
-            : value == values[RegistrationField.pin]
-            ? null
-            : 'Los PIN no coinciden.',
       _ => null,
     };
   }
